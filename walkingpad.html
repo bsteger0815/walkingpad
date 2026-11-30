@@ -65,6 +65,8 @@ details summary{cursor:pointer;color:var(--mut)}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
 .form label,label:has(select){display:flex;flex-direction:column;gap:6px;color:var(--mut);font-size:14px}
 .form input,.form select{width:100%}
+footer{max-width:1000px;margin:8px auto 30px;padding:0 16px;font-size:12px;color:var(--mut);text-align:center;line-height:1.6}
+footer a{color:var(--mut)}
 </style>
 </head>
 <body>
@@ -109,7 +111,7 @@ details summary{cursor:pointer;color:var(--mut)}
       <button id="btnPlus">+ 0.5</button>
     </div>
     <div class="row" style="margin-top:10px" id="presets"></div>
-    <p class="hint">Steuerbereich laut Gerät: <span id="rangeTxt">1.0 – 6.0 km/h</span>. Die Steuerung über Bluetooth ist beim sWalk noch nicht offiziell bestätigt – im Zweifel immer die Stopp-Taste/Fernbedienung am Gerät nutzen.</p>
+    <p class="hint" id="rangeTxt"></p>
   </section>
 
   <section class="card">
@@ -257,11 +259,12 @@ const LS = {
 };
 
 let device = null, server = null, cpChar = null, sim = null;
-let range = { min: 1.0, max: 6.0, inc: 0.1 };
+const DEFAULT_RANGE = { min: 1.0, max: 6.0, inc: 0.1 };
+let range = { ...DEFAULT_RANGE }, rangeSrc = null; // null = nicht verbunden, 'device', 'fallback', 'demo'
 let target = 2.0;
 const live = { speed: 0, dist: 0, time: 0, kcal: null, hr: null };
 let session = null, zeroSince = null, wakeLock = null, lastPacket = 0;
-const APP_VERSION = 'v9';
+const APP_VERSION = 'v10';
 
 function log(...a) {
   const t = new Date().toLocaleTimeString();
@@ -397,8 +400,9 @@ async function connect(acceptAll = false) {
     try {
       const r = await (await svc.getCharacteristic(C_RANGE)).readValue();
       range = { min: r.getUint16(0, true) / 100, max: r.getUint16(2, true) / 100, inc: (r.getUint16(4, true) / 100) || 0.1 };
-      log('Speed-Range', JSON.stringify(range));
-    } catch (e) { log('Speed-Range nicht lesbar:', e.message); }
+      if (!(range.max > range.min && range.max > 0)) throw new Error('ungültige Werte ' + JSON.stringify(range));
+      rangeSrc = 'device'; log('Speed-Range', JSON.stringify(range));
+    } catch (e) { range = { ...DEFAULT_RANGE }; rangeSrc = 'fallback'; log('Speed-Range nicht lesbar:', e.message); }
     try { log('Features', hex(await (await svc.getCharacteristic(C_FEAT)).readValue())); } catch {}
     try {
       const di = await server.getPrimaryService(DEVINFO);
@@ -442,7 +446,7 @@ async function connect(acceptAll = false) {
   }
 }
 function showMsg(t) { const m = $('msg'); m.textContent = t; m.style.display = t ? 'block' : 'none'; }
-function onDisconnected() { log('Verbindung getrennt'); endSession(); cpChar = null; setConnected(null); stopRun(false); }
+function onDisconnected() { log('Verbindung getrennt'); range = { ...DEFAULT_RANGE }; rangeSrc = null; updateRange(); endSession(); cpChar = null; setConnected(null); stopRun(false); }
 function disconnect() {
   if (sim) { sim.stop(); sim = null; onDisconnected(); return; }
   if (device?.gatt?.connected) device.gatt.disconnect();
@@ -466,7 +470,12 @@ async function setSpeed(v) {
 async function stopBelt() { await cp([0x00]).catch(() => {}); await cp([0x08, 0x01]); }
 async function pauseBelt() { await cp([0x00]).catch(() => {}); await cp([0x08, 0x02]); }
 function updateRange() {
-  $('rangeTxt').textContent = `${range.min.toFixed(1)} – ${range.max.toFixed(1)} km/h`;
+  const span = `${range.min.toFixed(1)} – ${range.max.toFixed(1)} km/h (Schritte à ${range.inc.toFixed(1)})`;
+  $('rangeTxt').textContent =
+    rangeSrc === 'device' ? `Geschwindigkeitsbereich laut ${device && device.name ? device.name : 'Gerät'}: ${span}` :
+    rangeSrc === 'fallback' ? `Gerät meldet keinen Geschwindigkeitsbereich – Standard: ${span}` :
+    rangeSrc === 'demo' ? `Demo-Laufband: ${span}` :
+    'Der Geschwindigkeitsbereich wird beim Verbinden vom Gerät ausgelesen.';
   target = clamp(target); render();
   const p = $('presets'); p.innerHTML = '';
   [2, 3, 4, 5, 6].filter(v => v >= range.min && v <= range.max).forEach(v => {
@@ -496,22 +505,20 @@ function startDemo() {
       return Promise.resolve();
     }
   };
-  range = { min: 1, max: 6, inc: 0.1 }; updateRange(); setConnected('Demo-Laufband'); log('Demo-Modus aktiv');
+  range = { ...DEFAULT_RANGE }; rangeSrc = 'demo'; updateRange(); setConnected('Demo-Laufband'); log('Demo-Modus aktiv');
 }
 
 // ===== Programs =====
-const DEFAULT_PROGS = [
-  { id: 'p1', name: 'Locker 20 min', segs: [{ min: 3, speed: 2.5 }, { min: 14, speed: 3.5 }, { min: 3, speed: 2.5 }] },
-  { id: 'p2', name: 'Intervall 30 min', segs: [{ min: 5, speed: 3 }, { min: 3, speed: 5 }, { min: 2, speed: 3.5 }, { min: 3, speed: 5 }, { min: 2, speed: 3.5 }, { min: 3, speed: 5.5 }, { min: 2, speed: 3.5 }, { min: 3, speed: 5 }, { min: 7, speed: 3 }] },
-  { id: 'p3', name: 'Schreibtisch 60 min', segs: [{ min: 5, speed: 2 }, { min: 50, speed: 3 }, { min: 5, speed: 2 }] }
-];
-let progs = LS.get('programs', DEFAULT_PROGS);
+// Keine voreingestellten Programme mehr; alte Beispiel-Programme (p1–p3) einmalig entfernen
+let progs = LS.get('programs', []).filter(p => !['p1', 'p2', 'p3'].includes(p.id));
+LS.set('programs', progs);
 let editing = null, run = null, runTimer = null;
 const progMin = p => p.segs.reduce((a, s) => a + Number(s.min), 0);
 const progKm = p => p.segs.reduce((a, s) => a + s.min / 60 * s.speed, 0);
 
 function renderProgs() {
   const el = $('progList'); el.innerHTML = '';
+  if (!progs.length) el.innerHTML = '<p class="hint" style="margin-top:0">Noch keine Programme. Lege mit „+ Neues Programm" dein erstes an, z. B. 5 min 2,5 km/h → 30 min 3,5 km/h → 5 min 2,5 km/h.</p>';
   progs.forEach(p => {
     const d = document.createElement('div'); d.className = 'prog';
     d.innerHTML = `<div><b></b><br><small>${p.segs.length} Abschnitte · ${progMin(p)} min · ca. ${progKm(p).toFixed(1)} km · ca. ${stepsFor(progKm(p) * 1000).toLocaleString('de-DE')} Schritte${profileOk() ? ' · ca. ' + Math.round(kcalFor(progKm(p) * 1000, progMin(p) * 60)) + ' kcal' : ''}</small></div>`;
@@ -847,5 +854,10 @@ $('appVer').textContent = APP_VERSION;
 LS.set('history', LS.get('history', []).filter(e => e.time >= 30 || e.dist >= 20));
 updateRange(); renderProgs(); render(); showView();
 </script>
+<footer>
+  WalkPad Control · freie Open-Source-Web-App, ohne Verbindung zu Sportstech.<br>
+  Credit: Die Erkenntnis, dass das Sportstech sWalk den offenen Bluetooth-Standard FTMS spricht, stammt von
+  <a href="https://nv1t.github.io/blog/treadmill-telemetry" target="_blank" rel="noopener">nv1t – „Treadmill Telemetry – Real-Time BLE Metrics"</a>.
+</footer>
 </body>
 </html>
