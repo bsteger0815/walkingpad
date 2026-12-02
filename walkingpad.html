@@ -70,7 +70,10 @@ footer a{color:var(--mut)}
 .titlebar{display:contents}
 header h1{order:1;margin-right:auto}
 header .conn{order:2}
-.gear{order:3;font-size:20px;padding:8px 12px}
+.hbtns{order:3;display:flex;gap:8px;align-items:center}
+.gear{font-size:20px;padding:8px 12px}
+.langbtn{position:relative;display:inline-flex !important;flex-direction:row !important;color:var(--txt) !important;white-space:nowrap;flex-shrink:0;align-items:center;gap:6px;background:#2a313b;border-radius:10px;padding:0 12px;min-height:46px;font-size:15px;font-weight:600;cursor:pointer}
+.langbtn select{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:16px}
 
 /* ===== Handy (iPhone & Co.) ===== */
 @media (max-width: 640px) {
@@ -79,6 +82,7 @@ header .conn{order:2}
   header h1{margin-right:0}
   h1{font-size:18px}
   .gear{min-height:40px}
+  .langbtn{min-height:40px}
   .conn{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
   .conn .status{grid-column:1/-1}
   .conn button{min-height:40px;padding:8px;font-size:14px}
@@ -158,36 +162,39 @@ header .conn{order:2}
 <header>
   <div class="titlebar">
     <h1>🚶 WalkPad Control <small style="font-size:12px;color:var(--mut)" id="appVer"></small></h1>
-    <button id="btnSettings" class="gear" title="Einstellungen">⚙️</button>
+    <div class="hbtns">
+      <label class="langbtn" data-i18n-title="langTitle" title="Sprache">🌐 <span id="langCode">DE</span><select id="langSel"></select></label>
+      <button id="btnSettings" class="gear" data-i18n-title="settingsTitle" title="Einstellungen">⚙️</button>
+    </div>
   </div>
   <div class="row conn">
-    <span class="status"><span id="dot" class="dot"></span><b id="devName">Nicht verbunden</b><span id="awakeIcon" title="Bildschirm bleibt an"></span></span>
-    <button id="btnConnect" class="go">Verbinden</button>
-    <button id="btnDemo">Demo-Modus</button>
-    <button id="btnDisconnect" disabled>Trennen</button>
+    <span class="status"><span id="dot" class="dot"></span><b id="devName">Nicht verbunden</b><span id="awakeIcon" data-i18n-title="awakeTitle" title="Bildschirm bleibt an"></span></span>
+    <button id="btnConnect" class="go" data-i18n="connect">Verbinden</button>
+    <button id="btnDemo" data-i18n="demo">Demo-Modus</button>
+    <button id="btnDisconnect" disabled data-i18n="disconnect">Trennen</button>
   </div>
 </header>
 
 <main id="mainView">
   <div id="msg" class="warnbox"></div>
-  <div id="noBt" class="warnbox">Dieser Browser unterstützt kein Web Bluetooth. Am Laptop: Chrome oder Edge verwenden. Am iPad: die App „Bluefy" (Web-BLE-Browser) verwenden – Safari kann das nicht. Der Demo-Modus funktioniert trotzdem.</div>
+  <div id="noBt" class="warnbox" data-i18n="noBt"></div>
 
   <section class="card">
     <div class="stats live">
       <div class="stat"><div class="v" id="sSpeed">0.0</div><div class="l">km/h</div></div>
-      <div class="stat"><div class="v" id="sTime">0:00</div><div class="l">Zeit</div></div>
+      <div class="stat"><div class="v" id="sTime">0:00</div><div class="l" data-i18n="time">Zeit</div></div>
       <div class="stat"><div class="v" id="sDist">0.00</div><div class="l">km</div></div>
-      <div class="stat"><div class="v" id="sSteps">0</div><div class="l">Schritte (geschätzt)</div></div>
-      <div class="stat"><div class="v" id="sKcal">–</div><div class="l">kcal (geschätzt)</div><div class="l" id="sKcalDev" style="font-size:11px"></div></div>
+      <div class="stat"><div class="v" id="sSteps">0</div><div class="l" data-i18n="stepsEst">Schritte (geschätzt)</div></div>
+      <div class="stat"><div class="v" id="sKcal">–</div><div class="l" data-i18n="kcalEst">kcal (geschätzt)</div><div class="l" id="sKcalDev" style="font-size:11px"></div></div>
     </div>
   </section>
 
   <section class="card ctrlcard">
-    <h2>Steuerung</h2>
+    <h2 data-i18n="control">Steuerung</h2>
     <div class="row ctrl3" style="margin-bottom:12px">
-      <button id="btnStart" class="go">▶ Start</button>
-      <button id="btnPause" class="pause">⏸ Pause</button>
-      <button id="btnStop" class="stop">■ Stop</button>
+      <button id="btnStart" class="go" data-i18n="start">▶ Start</button>
+      <button id="btnPause" class="pause" data-i18n="pause">⏸ Pause</button>
+      <button id="btnStop" class="stop" data-i18n="stop">■ Stop</button>
     </div>
     <div class="row speedrow">
       <button id="btnMinus">− 0.5</button>
@@ -202,39 +209,39 @@ header .conn{order:2}
 
   <section class="card">
     <div class="sessgrid">
-      <div><span class="hint">Aktuelle Sitzung <span id="sessState"></span></span><br><b id="sessLine" class="sumline">–</b></div>
-      <div><span class="hint">Heute gesamt</span><br><b id="todayLine" class="sumline">–</b></div>
-      <div class="sessbtns"><button id="btnEndSess" style="display:none">✓ Sitzung beenden</button><button id="btnDetails">📊 Details</button></div>
+      <div><span class="hint"><span data-i18n="curSession">Aktuelle Sitzung</span> <span id="sessState"></span></span><br><b id="sessLine" class="sumline">–</b></div>
+      <div><span class="hint" data-i18n="todayTotal">Heute gesamt</span><br><b id="todayLine" class="sumline">–</b></div>
+      <div class="sessbtns"><button id="btnEndSess" style="display:none" data-i18n="endSession">✓ Sitzung beenden</button><button id="btnDetails" data-i18n="details">📊 Details</button></div>
     </div>
   </section>
 
   <section class="card" id="runBox">
-    <h2>Programm läuft: <span id="runName"></span></h2>
+    <h2><span data-i18n="progRunning">Programm läuft:</span> <span id="runName"></span></h2>
     <div class="row" style="justify-content:space-between">
-      <div>Abschnitt <b id="runIdx"></b> · <b id="runSpeed"></b> km/h · noch <b id="runLeft"></b></div>
-      <div class="hint">Nächster: <span id="runNext"></span></div>
+      <div><span data-i18n="segment">Abschnitt</span> <b id="runIdx"></b> · <b id="runSpeed"></b> km/h · <span data-i18n="remaining">noch</span> <b id="runLeft"></b></div>
+      <div class="hint"><span data-i18n="next">Nächster:</span> <span id="runNext"></span></div>
     </div>
     <div class="bar"><div id="runBar"></div></div>
-    <div class="hint">Gesamt: <span id="runTotal"></span></div>
+    <div class="hint"><span data-i18n="total">Gesamt:</span> <span id="runTotal"></span></div>
     <div class="row" style="margin-top:10px">
-      <button id="btnRunSkip">Abschnitt überspringen</button>
-      <button id="btnRunAbort" class="stop">Programm abbrechen</button>
+      <button id="btnRunSkip" data-i18n="skipSeg">Abschnitt überspringen</button>
+      <button id="btnRunAbort" class="stop" data-i18n="abortProg">Programm abbrechen</button>
     </div>
   </section>
 
   <section class="card">
-    <h2>Programme</h2>
+    <h2 data-i18n="programs">Programme</h2>
     <div id="progList"></div>
-    <button id="btnNewProg">+ Neues Programm</button>
+    <button id="btnNewProg" data-i18n="newProg">+ Neues Programm</button>
     <div id="editor" style="display:none;margin-top:14px">
-      <div class="row" style="margin-bottom:10px"><input id="edName" placeholder="Name des Programms" style="flex:1;min-width:200px"></div>
-      <table><thead><tr><th>#</th><th>Dauer (min)</th><th>Geschwindigkeit (km/h)</th><th></th></tr></thead><tbody id="edRows"></tbody></table>
+      <div class="row" style="margin-bottom:10px"><input id="edName" data-i18n-ph="progNamePh" placeholder="Name des Programms" style="flex:1;min-width:200px"></div>
+      <table><thead><tr><th>#</th><th data-i18n="thDurMin">Dauer (min)</th><th data-i18n="thSpeed">Geschwindigkeit (km/h)</th><th></th></tr></thead><tbody id="edRows"></tbody></table>
       <div class="row" style="margin-top:10px">
-        <button id="edAdd">+ Abschnitt</button>
+        <button id="edAdd" data-i18n="addSeg">+ Abschnitt</button>
         <span class="hint" id="edSum"></span>
         <span style="flex:1"></span>
-        <button id="edCancel">Abbrechen</button>
-        <button id="edSave" class="go">Speichern</button>
+        <button id="edCancel" data-i18n="cancel">Abbrechen</button>
+        <button id="edSave" class="go" data-i18n="save">Speichern</button>
       </div>
     </div>
   </section>
@@ -242,54 +249,54 @@ header .conn{order:2}
 
 
   <section class="card">
-    <details><summary>Technik-Log (für Fehlersuche)</summary><div id="log"></div></details>
+    <details><summary data-i18n="techLog">Technik-Log (für Fehlersuche)</summary><div id="log"></div></details>
   </section>
 </main>
 
 <main id="settingsView" style="display:none">
-  <div class="row"><button id="btnBackSet">← Zurück zum Training</button></div>
+  <div class="row"><button id="btnBackSet" data-i18n="backTraining">← Zurück zum Training</button></div>
 
   <section class="card">
-    <h2>Persönliche Angaben</h2>
+    <h2 data-i18n="personal">Persönliche Angaben</h2>
     <div class="form">
-      <label>Geschlecht<select id="pSex"><option value="">– bitte wählen –</option><option value="m">männlich</option><option value="w">weiblich</option></select></label>
-      <label>Alter (Jahre)<input type="number" id="pAge" min="10" max="100" inputmode="numeric"></label>
-      <label>Gewicht (kg)<input type="number" id="pWeight" min="30" max="250" step="0.5" inputmode="decimal"></label>
-      <label>Größe (cm)<input type="number" id="pHeight" min="120" max="220" inputmode="numeric"></label>
+      <label><span data-i18n="sex">Geschlecht</span><select id="pSex"><option value="" data-i18n="choose">– bitte wählen –</option><option value="m" data-i18n="male">männlich</option><option value="w" data-i18n="female">weiblich</option></select></label>
+      <label><span data-i18n="age">Alter (Jahre)</span><input type="number" id="pAge" min="10" max="100" inputmode="numeric"></label>
+      <label><span data-i18n="weight">Gewicht (kg)</span><input type="number" id="pWeight" min="30" max="250" step="0.5" inputmode="decimal"></label>
+      <label><span data-i18n="height">Größe (cm)</span><input type="number" id="pHeight" min="120" max="220" inputmode="numeric"></label>
     </div>
-    <p class="hint">Werden nur auf diesem Gerät gespeichert. Sie dienen zur Schätzung von Kalorien und Schrittlänge.</p>
+    <p class="hint" data-i18n="privacyHint">Werden nur auf diesem Gerät gespeichert. Sie dienen zur Schätzung von Kalorien und Schrittlänge.</p>
   </section>
 
   <section class="card">
-    <h2>Schrittlänge</h2>
-    <label class="row" style="gap:8px"><input type="checkbox" id="strideAuto" style="width:22px;height:22px"> automatisch aus Größe berechnen</label>
+    <h2 data-i18n="strideTitle">Schrittlänge</h2>
+    <label class="row" style="gap:8px"><input type="checkbox" id="strideAuto" style="width:22px;height:22px"> <span data-i18n="strideAuto">automatisch aus Größe berechnen</span></label>
     <div class="row" style="margin-top:10px">
-      <label>Schrittlänge (cm) <input type="number" id="stride" min="30" max="120"></label>
+      <label><span data-i18n="strideLbl">Schrittlänge (cm)</span> <input type="number" id="stride" min="30" max="120"></label>
       <span class="hint" id="strideHint"></span>
     </div>
-    <p class="hint">Das Band liefert keine Schritte, sie werden aus Distanz ÷ Schrittlänge berechnet. Für exakte Werte: 20 Schritte gehen, Strecke messen und teilen.</p>
+    <p class="hint" data-i18n="strideHelp">Das Band liefert keine Schritte, sie werden aus Distanz ÷ Schrittlänge berechnet. Für exakte Werte: 20 Schritte gehen, Strecke messen und teilen.</p>
   </section>
 
   <section class="card">
-    <h2>Kalorien</h2>
+    <h2 data-i18n="calories">Kalorien</h2>
     <div class="row">
-      <label>Berechnung <select id="kcalMode">
-        <option value="gross">Brutto – gesamter Verbrauch</option>
-        <option value="net">Netto – nur zusätzlich durchs Gehen</option>
+      <label><span data-i18n="calcMode">Berechnung</span> <select id="kcalMode">
+        <option value="gross" data-i18n="gross">Brutto – gesamter Verbrauch</option>
+        <option value="net" data-i18n="net">Netto – nur zusätzlich durchs Gehen</option>
       </select></label>
     </div>
     <p class="hint" id="kcalInfo"></p>
-    <p class="hint">Methode: ACSM-Formel für Gehen (Sauerstoffbedarf aus Tempo), angepasst an deinen Grundumsatz nach Mifflin-St Jeor (Geschlecht, Alter, Gewicht, Größe). Ungefähre Schätzung, Abweichung ca. ±20–30 %.</p>
+    <p class="hint" data-i18n="kcalMethod">Methode: ACSM-Formel für Gehen (Sauerstoffbedarf aus Tempo), angepasst an deinen Grundumsatz nach Mifflin-St Jeor (Geschlecht, Alter, Gewicht, Größe). Ungefähre Schätzung, Abweichung ca. ±20–30 %.</p>
   </section>
 </main>
 
 <main id="chartView" style="display:none">
   <div class="row toolbar" style="justify-content:space-between">
-    <button id="btnBackDet">← Zurück zu Details</button>
-    <div class="row units"><span class="hint">Anzeige:</span><button id="cSteps">Schritte</button><button id="cKm">km</button><button id="cKcal">kcal</button></div>
+    <button id="btnBackDet" data-i18n="backDetails">← Zurück zu Details</button>
+    <div class="row units"><span class="hint" data-i18n="view">Anzeige:</span><button id="cSteps" data-i18n="steps">Schritte</button><button id="cKm">km</button><button id="cKcal">kcal</button></div>
   </div>
   <div class="seg" id="seg">
-    <button data-m="week">Woche</button><button data-m="month">Monat</button><button data-m="year">Jahr</button>
+    <button data-m="week" data-i18n="week">Woche</button><button data-m="month" data-i18n="month">Monat</button><button data-m="year" data-i18n="year">Jahr</button>
   </div>
   <div class="chips" id="chips"></div>
   <section class="card">
@@ -298,36 +305,36 @@ header .conn{order:2}
     <div id="cSvg" style="margin-top:14px"></div>
     <div class="legend">
       <span><i style="background:var(--acc);width:12px;height:12px;border-radius:2px"></i><b id="lgBars">Schritte</b></span>
-      <span><i style="background:var(--acc)"></i>Kumulativ</span>
-      <span><i style="background:#8b96a5"></i>Vorherige</span>
+      <span><i style="background:var(--acc)"></i><span data-i18n="cumulative">Kumulativ</span></span>
+      <span><i style="background:#8b96a5"></i><span data-i18n="previous">Vorherige</span></span>
     </div>
   </section>
 </main>
 
 <main id="detailsView" style="display:none">
   <div class="row toolbar" style="justify-content:space-between">
-    <button id="btnBack">← Zurück zum Training</button>
-    <div class="row units"><span class="hint">Anzeige:</span><button id="unitSteps">Schritte</button><button id="unitKm">km</button><button id="unitKcal">kcal</button></div>
-    <div class="row"><button id="btnChart">📈 Chart</button><button id="btnCsv">CSV</button></div>
+    <button id="btnBack" data-i18n="backTraining">← Zurück zum Training</button>
+    <div class="row units"><span class="hint" data-i18n="view">Anzeige:</span><button id="unitSteps" data-i18n="steps">Schritte</button><button id="unitKm">km</button><button id="unitKcal">kcal</button></div>
+    <div class="row"><button id="btnChart" data-i18n="chart">📈 Chart</button><button id="btnCsv">CSV</button></div>
   </div>
 
   <section class="card">
-    <h2>Übersicht</h2>
+    <h2 data-i18n="overview">Übersicht</h2>
     <div class="stats">
-      <div class="stat sum"><div class="l">Heute</div><div class="v" id="dKm">0</div><div class="l unitL"></div><div class="sub" id="dSub"></div></div>
-      <div class="stat sum"><div class="l">Diese Woche (Mo–So)</div><div class="v" id="wKm">0</div><div class="l unitL"></div><div class="sub" id="wSub"></div></div>
-      <div class="stat sum"><div class="l">Dieser Monat</div><div class="v" id="mKm">0</div><div class="l unitL"></div><div class="sub" id="mSub"></div></div>
+      <div class="stat sum"><div class="l" data-i18n="today">Heute</div><div class="v" id="dKm">0</div><div class="l unitL"></div><div class="sub" id="dSub"></div></div>
+      <div class="stat sum"><div class="l" data-i18n="thisWeek">Diese Woche (Mo–So)</div><div class="v" id="wKm">0</div><div class="l unitL"></div><div class="sub" id="wSub"></div></div>
+      <div class="stat sum"><div class="l" data-i18n="thisMonth">Dieser Monat</div><div class="v" id="mKm">0</div><div class="l unitL"></div><div class="sub" id="mSub"></div></div>
     </div>
   </section>
 
   <section class="card">
-    <h2>Letzte 14 Tage <span style="text-transform:none;letter-spacing:0">(Skala: 10.000 Schritte)</span></h2>
+    <h2><span data-i18n="last14">Letzte 14 Tage</span> <span style="text-transform:none;letter-spacing:0" data-i18n="scale">(Skala: 10.000 Schritte)</span></h2>
     <div id="dayBars"></div>
   </section>
 
   <section class="card">
-    <h2>Einheiten</h2>
-    <table id="histTable"><thead><tr><th>Datum</th><th>Dauer</th><th>km</th><th>Schritte</th><th>kcal</th><th>Ø km/h</th><th></th></tr></thead><tbody id="histRows"></tbody></table>
+    <h2 data-i18n="sessions">Einheiten</h2>
+    <table id="histTable"><thead><tr><th data-i18n="thDate">Datum</th><th data-i18n="thDuration">Dauer</th><th>km</th><th data-i18n="steps">Schritte</th><th>kcal</th><th data-i18n="thAvg">Ø km/h</th><th></th></tr></thead><tbody id="histRows"></tbody></table>
     <p class="hint" id="histEmpty"></p>
   </section>
 </main>
@@ -351,7 +358,28 @@ let range = { ...DEFAULT_RANGE }, rangeSrc = null; // null = nicht verbunden, 'd
 let target = 2.0;
 const live = { speed: 0, dist: 0, time: 0, kcal: null, hr: null };
 let session = null, zeroSince = null, wakeLock = null, lastPacket = 0;
-const APP_VERSION = 'v13';
+const APP_VERSION = 'v14';
+// ===== Sprachen =====
+const I18N = {"de": {"stepsW": "Schritte", "lang_name": "Deutsch", "langTitle": "Sprache", "settingsTitle": "Einstellungen", "notConnected": "Nicht verbunden", "awakeTitle": "Bildschirm bleibt an", "connect": "Verbinden", "demo": "Demo-Modus", "disconnect": "Trennen", "noBt": "Dieser Browser unterstützt kein Web Bluetooth. Am Laptop: Chrome oder Edge verwenden. Am iPad/iPhone: die App „Bluefy\" (Web-BLE-Browser) verwenden – Safari kann das nicht. Der Demo-Modus funktioniert trotzdem.", "time": "Zeit", "stepsEst": "Schritte (geschätzt)", "kcalEst": "kcal (geschätzt)", "control": "Steuerung", "start": "▶ Start", "pause": "⏸ Pause", "stop": "■ Stop", "curSession": "Aktuelle Sitzung", "todayTotal": "Heute gesamt", "endSession": "✓ Sitzung beenden", "details": "📊 Details", "progRunning": "Programm läuft:", "segment": "Abschnitt", "remaining": "noch", "next": "Nächster:", "total": "Gesamt:", "skipSeg": "Abschnitt überspringen", "abortProg": "Programm abbrechen", "programs": "Programme", "newProg": "+ Neues Programm", "progNamePh": "Name des Programms", "thDurMin": "Dauer (min)", "thSpeed": "Geschwindigkeit (km/h)", "addSeg": "+ Abschnitt", "cancel": "Abbrechen", "save": "Speichern", "techLog": "Technik-Log (für Fehlersuche)", "backTraining": "← Zurück zum Training", "personal": "Persönliche Angaben", "sex": "Geschlecht", "choose": "– bitte wählen –", "male": "männlich", "female": "weiblich", "age": "Alter (Jahre)", "weight": "Gewicht (kg)", "height": "Größe (cm)", "privacyHint": "Werden nur auf diesem Gerät gespeichert. Sie dienen zur Schätzung von Kalorien und Schrittlänge.", "strideTitle": "Schrittlänge", "strideAuto": "automatisch aus Größe berechnen", "strideLbl": "Schrittlänge (cm)", "strideHelp": "Das Band liefert keine Schritte, sie werden aus Distanz ÷ Schrittlänge berechnet. Für exakte Werte: 20 Schritte gehen, Strecke messen und teilen.", "calories": "Kalorien", "calcMode": "Berechnung", "gross": "Brutto – gesamter Verbrauch", "net": "Netto – nur zusätzlich durchs Gehen", "kcalMethod": "Methode: ACSM-Formel für Gehen (Sauerstoffbedarf aus Tempo), angepasst an deinen Grundumsatz nach Mifflin-St Jeor (Geschlecht, Alter, Gewicht, Größe). Ungefähre Schätzung, Abweichung ca. ±20–30 %.", "backDetails": "← Zurück zu Details", "view": "Anzeige:", "steps": "Schritte", "week": "Woche", "month": "Monat", "year": "Jahr", "cumulative": "Kumulativ", "previous": "Vorherige", "chart": "📈 Chart", "overview": "Übersicht", "today": "Heute", "thisWeek": "Diese Woche (Mo–So)", "thisMonth": "Dieser Monat", "last14": "Letzte 14 Tage", "scale": "(Skala: 10.000 Schritte)", "sessions": "Einheiten", "thDate": "Datum", "thDuration": "Dauer", "thAvg": "Ø km/h", "footer1": "freie Open-Source-Web-App für FTMS-fähige Walking Pads.", "footerCredit": "Credit: Die Erkenntnis, dass das Sportstech sWalk den offenen Bluetooth-Standard FTMS spricht, stammt von", "deviceKcal": "Gerät: {v}", "missingProfile": "Angaben unter ⚙️ fehlen", "noBtShort": "Dieser Browser kann kein Bluetooth.", "treadmill": "Laufband", "demoTreadmill": "Demo-Laufband", "errBtOff": " Bluetooth ist aus oder der Browser hat keine Bluetooth-Berechtigung.", "errPerm": " Bluetooth-Berechtigung für den Browser prüfen (iPad: Einstellungen → Bluefy → Bluetooth).", "errNoFtms": " Dieses Gerät hat keinen FTMS-Dienst – evtl. falsches Gerät gewählt.", "connFailed": "Verbindung fehlgeschlagen: {em} (Typ: {type}, Bluetooth verfügbar: {avail}).", "rangeSpan": "{min} – {max} km/h (in Schritten von {inc})", "device": "Gerät", "rangeDevice": "Geschwindigkeitsbereich laut {dev}: {span}", "rangeFallback": "Gerät meldet keinen Geschwindigkeitsbereich – Standard: {span}", "rangeDemo": "Demo-Laufband: {span}", "rangeNone": "Der Geschwindigkeitsbereich wird beim Verbinden vom Gerät ausgelesen.", "noProgs": "Noch keine Programme. Lege mit „+ Neues Programm\" dein erstes an, z. B. 5 min 2,5 km/h → 30 min 3,5 km/h → 5 min 2,5 km/h.", "progSummary": "{n} Abschnitte · {min} min · ca. {km} km · ca. {steps} Schritte", "progKcal": " · ca. {kcal} kcal", "startT": "Starten", "edit": "Bearbeiten", "del": "Löschen", "confirmDelProg": "„{name}\" löschen?", "edSum": "Gesamt: {min} min · ca. {km} km", "myProg": "Mein Programm", "connectFirst": "Bitte zuerst mit dem Laufband verbinden (oder Demo-Modus nutzen).", "nextSeg": "{speed} km/h für {min} min", "end": "Ende", "sessOne": "{n} Einheit", "sessMany": "{n} Einheiten", "running": "● läuft", "paused": "⏸ angehalten · gespeichert", "savedAt": "✓ Gespeichert um {at}: {steps} Schritte · {time}", "noSession": "Keine aktive Sitzung", "confirmDelSess": "Diese Einheit löschen?", "noEntries": "Noch keine Einheiten gespeichert.", "cw": "KW {n}", "vs": "vs", "strideCalc": "berechnet: Größe × {f}", "strideNeedHeight": "Größe eingeben, um automatisch zu berechnen", "strideManual": "manuell eingetragen", "kcalInfo": "Dein Grundumsatz: ca. {bmr} kcal/Tag. Beispiel: 1 Stunde bei 4 km/h ≈ {ex} kcal ({mode}).", "netW": "netto", "grossW": "brutto", "fillProfile": "Bitte alle persönlichen Angaben ausfüllen, damit Kalorien berechnet werden.", "csvHead": "Datum;Dauer_s;Distanz_m;Schritte_geschaetzt;kcal_geschaetzt", "csvFile": "walkingpad_verlauf.csv"}, "en": {"stepsW": "steps", "lang_name": "English", "langTitle": "Language", "settingsTitle": "Settings", "notConnected": "Not connected", "awakeTitle": "Screen stays on", "connect": "Connect", "demo": "Demo mode", "disconnect": "Disconnect", "noBt": "This browser does not support Web Bluetooth. On a laptop: use Chrome or Edge. On iPad/iPhone: use the \"Bluefy\" app (Web BLE browser) – Safari cannot do this. Demo mode works anyway.", "time": "Time", "stepsEst": "Steps (estimated)", "kcalEst": "kcal (estimated)", "control": "Controls", "start": "▶ Start", "pause": "⏸ Pause", "stop": "■ Stop", "curSession": "Current session", "todayTotal": "Today total", "endSession": "✓ End session", "details": "📊 Details", "progRunning": "Program running:", "segment": "Segment", "remaining": "remaining", "next": "Next:", "total": "Total:", "skipSeg": "Skip segment", "abortProg": "Stop program", "programs": "Programs", "newProg": "+ New program", "progNamePh": "Program name", "thDurMin": "Duration (min)", "thSpeed": "Speed (km/h)", "addSeg": "+ Segment", "cancel": "Cancel", "save": "Save", "techLog": "Technical log (for troubleshooting)", "backTraining": "← Back to workout", "personal": "Personal details", "sex": "Sex", "choose": "– please choose –", "male": "male", "female": "female", "age": "Age (years)", "weight": "Weight (kg)", "height": "Height (cm)", "privacyHint": "Stored on this device only. Used to estimate calories and stride length.", "strideTitle": "Stride length", "strideAuto": "calculate automatically from height", "strideLbl": "Stride length (cm)", "strideHelp": "The treadmill does not report steps; they are calculated as distance ÷ stride length. For exact values: walk 20 steps, measure the distance and divide.", "calories": "Calories", "calcMode": "Calculation", "gross": "Gross – total energy burned", "net": "Net – only the extra from walking", "kcalMethod": "Method: ACSM walking equation (oxygen demand from speed), adjusted to your resting metabolic rate (Mifflin-St Jeor: sex, age, weight, height). Rough estimate, about ±20–30 %.", "backDetails": "← Back to details", "view": "Show:", "steps": "Steps", "week": "Week", "month": "Month", "year": "Year", "cumulative": "Cumulative", "previous": "Previous", "chart": "📈 Chart", "overview": "Overview", "today": "Today", "thisWeek": "This week (Mon–Sun)", "thisMonth": "This month", "last14": "Last 14 days", "scale": "(scale: 10,000 steps)", "sessions": "Sessions", "thDate": "Date", "thDuration": "Duration", "thAvg": "Avg km/h", "footer1": "free open-source web app for FTMS-compatible walking pads.", "footerCredit": "Credit: The finding that the Sportstech sWalk speaks the open Bluetooth standard FTMS comes from", "deviceKcal": "Device: {v}", "missingProfile": "Details missing under ⚙️", "noBtShort": "This browser does not support Bluetooth.", "treadmill": "Treadmill", "demoTreadmill": "Demo treadmill", "errBtOff": " Bluetooth is off or the browser has no Bluetooth permission.", "errPerm": " Check the browser's Bluetooth permission (iPad: Settings → Bluefy → Bluetooth).", "errNoFtms": " This device has no FTMS service – maybe the wrong device was selected.", "connFailed": "Connection failed: {em} (type: {type}, Bluetooth available: {avail}).", "rangeSpan": "{min} – {max} km/h (in steps of {inc})", "device": "device", "rangeDevice": "Speed range reported by {dev}: {span}", "rangeFallback": "Device reports no speed range – default: {span}", "rangeDemo": "Demo treadmill: {span}", "rangeNone": "The speed range is read from the device when connecting.", "noProgs": "No programs yet. Create your first one with \"+ New program\", e.g. 5 min 2.5 km/h → 30 min 3.5 km/h → 5 min 2.5 km/h.", "progSummary": "{n} segments · {min} min · approx. {km} km · approx. {steps} steps", "progKcal": " · approx. {kcal} kcal", "startT": "Start", "edit": "Edit", "del": "Delete", "confirmDelProg": "Delete \"{name}\"?", "edSum": "Total: {min} min · approx. {km} km", "myProg": "My program", "connectFirst": "Please connect to the treadmill first (or use demo mode).", "nextSeg": "{speed} km/h for {min} min", "end": "End", "sessOne": "{n} session", "sessMany": "{n} sessions", "running": "● running", "paused": "⏸ paused · saved", "savedAt": "✓ Saved at {at}: {steps} steps · {time}", "noSession": "No active session", "confirmDelSess": "Delete this session?", "noEntries": "No sessions saved yet.", "cw": "Wk {n}", "vs": "vs", "strideCalc": "calculated: height × {f}", "strideNeedHeight": "Enter your height to calculate automatically", "strideManual": "entered manually", "kcalInfo": "Your resting metabolic rate: approx. {bmr} kcal/day. Example: 1 hour at 4 km/h ≈ {ex} kcal ({mode}).", "netW": "net", "grossW": "gross", "fillProfile": "Please fill in all personal details so calories can be calculated.", "csvHead": "date;duration_s;distance_m;steps_estimated;kcal_estimated", "csvFile": "walkingpad_history.csv"}, "fr": {"stepsW": "pas", "lang_name": "Français", "langTitle": "Langue", "settingsTitle": "Paramètres", "notConnected": "Non connecté", "awakeTitle": "L'écran reste allumé", "connect": "Connecter", "demo": "Mode démo", "disconnect": "Déconnecter", "noBt": "Ce navigateur ne prend pas en charge Web Bluetooth. Sur ordinateur : utilisez Chrome ou Edge. Sur iPad/iPhone : utilisez l'app « Bluefy » (navigateur Web BLE) – Safari ne le permet pas. Le mode démo fonctionne quand même.", "time": "Temps", "stepsEst": "Pas (estimés)", "kcalEst": "kcal (estimées)", "control": "Commandes", "start": "▶ Démarrer", "pause": "⏸ Pause", "stop": "■ Stop", "curSession": "Séance en cours", "todayTotal": "Total aujourd'hui", "endSession": "✓ Terminer la séance", "details": "📊 Détails", "progRunning": "Programme en cours :", "segment": "Segment", "remaining": "reste", "next": "Suivant :", "total": "Total :", "skipSeg": "Passer le segment", "abortProg": "Arrêter le programme", "programs": "Programmes", "newProg": "+ Nouveau programme", "progNamePh": "Nom du programme", "thDurMin": "Durée (min)", "thSpeed": "Vitesse (km/h)", "addSeg": "+ Segment", "cancel": "Annuler", "save": "Enregistrer", "techLog": "Journal technique (dépannage)", "backTraining": "← Retour à l'entraînement", "personal": "Données personnelles", "sex": "Sexe", "choose": "– veuillez choisir –", "male": "homme", "female": "femme", "age": "Âge (ans)", "weight": "Poids (kg)", "height": "Taille (cm)", "privacyHint": "Enregistrées uniquement sur cet appareil. Elles servent à estimer les calories et la longueur de pas.", "strideTitle": "Longueur de pas", "strideAuto": "calculer automatiquement à partir de la taille", "strideLbl": "Longueur de pas (cm)", "strideHelp": "Le tapis ne fournit pas de pas ; ils sont calculés comme distance ÷ longueur de pas. Pour des valeurs exactes : faites 20 pas, mesurez la distance et divisez.", "calories": "Calories", "calcMode": "Calcul", "gross": "Brut – dépense totale", "net": "Net – uniquement le supplément dû à la marche", "kcalMethod": "Méthode : équation ACSM pour la marche (besoin en oxygène selon la vitesse), ajustée à votre métabolisme de base (Mifflin-St Jeor : sexe, âge, poids, taille). Estimation approximative, écart d'environ ±20–30 %.", "backDetails": "← Retour aux détails", "view": "Afficher :", "steps": "Pas", "week": "Semaine", "month": "Mois", "year": "Année", "cumulative": "Cumulé", "previous": "Précédent", "chart": "📈 Graphique", "overview": "Aperçu", "today": "Aujourd'hui", "thisWeek": "Cette semaine (lun–dim)", "thisMonth": "Ce mois-ci", "last14": "14 derniers jours", "scale": "(échelle : 10 000 pas)", "sessions": "Séances", "thDate": "Date", "thDuration": "Durée", "thAvg": "Moy. km/h", "footer1": "application web libre et open source pour tapis de marche compatibles FTMS.", "footerCredit": "Crédit : la découverte que le Sportstech sWalk utilise le standard Bluetooth ouvert FTMS vient de", "deviceKcal": "Appareil : {v}", "missingProfile": "Données manquantes sous ⚙️", "noBtShort": "Ce navigateur ne prend pas en charge le Bluetooth.", "treadmill": "Tapis", "demoTreadmill": "Tapis de démo", "errBtOff": " Le Bluetooth est désactivé ou le navigateur n'a pas l'autorisation Bluetooth.", "errPerm": " Vérifiez l'autorisation Bluetooth du navigateur (iPad : Réglages → Bluefy → Bluetooth).", "errNoFtms": " Cet appareil n'a pas de service FTMS – mauvais appareil sélectionné ?", "connFailed": "Échec de la connexion : {em} (type : {type}, Bluetooth disponible : {avail}).", "rangeSpan": "{min} – {max} km/h (par pas de {inc})", "device": "l'appareil", "rangeDevice": "Plage de vitesse indiquée par {dev} : {span}", "rangeFallback": "L'appareil n'indique pas de plage de vitesse – par défaut : {span}", "rangeDemo": "Tapis de démo : {span}", "rangeNone": "La plage de vitesse est lue sur l'appareil lors de la connexion.", "noProgs": "Aucun programme pour le moment. Créez le premier avec « + Nouveau programme », p. ex. 5 min 2,5 km/h → 30 min 3,5 km/h → 5 min 2,5 km/h.", "progSummary": "{n} segments · {min} min · env. {km} km · env. {steps} pas", "progKcal": " · env. {kcal} kcal", "startT": "Démarrer", "edit": "Modifier", "del": "Supprimer", "confirmDelProg": "Supprimer « {name} » ?", "edSum": "Total : {min} min · env. {km} km", "myProg": "Mon programme", "connectFirst": "Veuillez d'abord vous connecter au tapis (ou utiliser le mode démo).", "nextSeg": "{speed} km/h pendant {min} min", "end": "Fin", "sessOne": "{n} séance", "sessMany": "{n} séances", "running": "● en cours", "paused": "⏸ en pause · enregistré", "savedAt": "✓ Enregistré à {at} : {steps} pas · {time}", "noSession": "Aucune séance active", "confirmDelSess": "Supprimer cette séance ?", "noEntries": "Aucune séance enregistrée.", "cw": "S{n}", "vs": "vs", "strideCalc": "calculée : taille × {f}", "strideNeedHeight": "Saisissez votre taille pour le calcul automatique", "strideManual": "saisie manuelle", "kcalInfo": "Votre métabolisme de base : env. {bmr} kcal/jour. Exemple : 1 heure à 4 km/h ≈ {ex} kcal ({mode}).", "netW": "net", "grossW": "brut", "fillProfile": "Veuillez remplir toutes les données personnelles pour calculer les calories.", "csvHead": "date;duree_s;distance_m;pas_estimes;kcal_estimees", "csvFile": "walkingpad_historique.csv"}, "es": {"stepsW": "pasos", "lang_name": "Español", "langTitle": "Idioma", "settingsTitle": "Ajustes", "notConnected": "No conectado", "awakeTitle": "La pantalla permanece encendida", "connect": "Conectar", "demo": "Modo demo", "disconnect": "Desconectar", "noBt": "Este navegador no admite Web Bluetooth. En el portátil: usa Chrome o Edge. En iPad/iPhone: usa la app «Bluefy» (navegador Web BLE); Safari no puede hacerlo. El modo demo funciona de todos modos.", "time": "Tiempo", "stepsEst": "Pasos (estimados)", "kcalEst": "kcal (estimadas)", "control": "Controles", "start": "▶ Iniciar", "pause": "⏸ Pausa", "stop": "■ Parar", "curSession": "Sesión actual", "todayTotal": "Total de hoy", "endSession": "✓ Terminar sesión", "details": "📊 Detalles", "progRunning": "Programa en curso:", "segment": "Tramo", "remaining": "quedan", "next": "Siguiente:", "total": "Total:", "skipSeg": "Saltar tramo", "abortProg": "Cancelar programa", "programs": "Programas", "newProg": "+ Nuevo programa", "progNamePh": "Nombre del programa", "thDurMin": "Duración (min)", "thSpeed": "Velocidad (km/h)", "addSeg": "+ Tramo", "cancel": "Cancelar", "save": "Guardar", "techLog": "Registro técnico (para diagnóstico)", "backTraining": "← Volver al entrenamiento", "personal": "Datos personales", "sex": "Sexo", "choose": "– elige –", "male": "hombre", "female": "mujer", "age": "Edad (años)", "weight": "Peso (kg)", "height": "Altura (cm)", "privacyHint": "Se guardan solo en este dispositivo. Sirven para estimar las calorías y la longitud de paso.", "strideTitle": "Longitud de paso", "strideAuto": "calcular automáticamente a partir de la altura", "strideLbl": "Longitud de paso (cm)", "strideHelp": "La cinta no registra pasos; se calculan como distancia ÷ longitud de paso. Para valores exactos: camina 20 pasos, mide la distancia y divide.", "calories": "Calorías", "calcMode": "Cálculo", "gross": "Bruto – gasto total", "net": "Neto – solo el extra por caminar", "kcalMethod": "Método: ecuación ACSM para caminar (demanda de oxígeno según la velocidad), ajustada a tu metabolismo basal (Mifflin-St Jeor: sexo, edad, peso, altura). Estimación aproximada, desviación de aprox. ±20–30 %.", "backDetails": "← Volver a detalles", "view": "Mostrar:", "steps": "Pasos", "week": "Semana", "month": "Mes", "year": "Año", "cumulative": "Acumulado", "previous": "Anterior", "chart": "📈 Gráfico", "overview": "Resumen", "today": "Hoy", "thisWeek": "Esta semana (lun–dom)", "thisMonth": "Este mes", "last14": "Últimos 14 días", "scale": "(escala: 10.000 pasos)", "sessions": "Sesiones", "thDate": "Fecha", "thDuration": "Duración", "thAvg": "Media km/h", "footer1": "aplicación web libre y de código abierto para cintas de caminar compatibles con FTMS.", "footerCredit": "Crédito: el hallazgo de que la Sportstech sWalk usa el estándar Bluetooth abierto FTMS proviene de", "deviceKcal": "Dispositivo: {v}", "missingProfile": "Faltan datos en ⚙️", "noBtShort": "Este navegador no admite Bluetooth.", "treadmill": "Cinta", "demoTreadmill": "Cinta demo", "errBtOff": " El Bluetooth está apagado o el navegador no tiene permiso de Bluetooth.", "errPerm": " Revisa el permiso de Bluetooth del navegador (iPad: Ajustes → Bluefy → Bluetooth).", "errNoFtms": " Este dispositivo no tiene servicio FTMS; quizá se eligió el dispositivo equivocado.", "connFailed": "Error de conexión: {em} (tipo: {type}, Bluetooth disponible: {avail}).", "rangeSpan": "{min} – {max} km/h (en pasos de {inc})", "device": "el dispositivo", "rangeDevice": "Rango de velocidad según {dev}: {span}", "rangeFallback": "El dispositivo no indica rango de velocidad; por defecto: {span}", "rangeDemo": "Cinta demo: {span}", "rangeNone": "El rango de velocidad se lee del dispositivo al conectar.", "noProgs": "Aún no hay programas. Crea el primero con «+ Nuevo programa», p. ej. 5 min 2,5 km/h → 30 min 3,5 km/h → 5 min 2,5 km/h.", "progSummary": "{n} tramos · {min} min · aprox. {km} km · aprox. {steps} pasos", "progKcal": " · aprox. {kcal} kcal", "startT": "Iniciar", "edit": "Editar", "del": "Eliminar", "confirmDelProg": "¿Eliminar «{name}»?", "edSum": "Total: {min} min · aprox. {km} km", "myProg": "Mi programa", "connectFirst": "Primero conecta la cinta (o usa el modo demo).", "nextSeg": "{speed} km/h durante {min} min", "end": "Fin", "sessOne": "{n} sesión", "sessMany": "{n} sesiones", "running": "● en curso", "paused": "⏸ en pausa · guardado", "savedAt": "✓ Guardado a las {at}: {steps} pasos · {time}", "noSession": "Ninguna sesión activa", "confirmDelSess": "¿Eliminar esta sesión?", "noEntries": "Aún no hay sesiones guardadas.", "cw": "Sem {n}", "vs": "vs", "strideCalc": "calculada: altura × {f}", "strideNeedHeight": "Introduce tu altura para calcularla automáticamente", "strideManual": "introducida manualmente", "kcalInfo": "Tu metabolismo basal: aprox. {bmr} kcal/día. Ejemplo: 1 hora a 4 km/h ≈ {ex} kcal ({mode}).", "netW": "neto", "grossW": "bruto", "fillProfile": "Rellena todos los datos personales para poder calcular las calorías.", "csvHead": "fecha;duracion_s;distancia_m;pasos_estimados;kcal_estimadas", "csvFile": "walkingpad_historial.csv"}, "zh": {"stepsW": "步", "lang_name": "中文", "langTitle": "语言", "settingsTitle": "设置", "notConnected": "未连接", "awakeTitle": "屏幕保持常亮", "connect": "连接", "demo": "演示模式", "disconnect": "断开", "noBt": "此浏览器不支持 Web Bluetooth。电脑上请使用 Chrome 或 Edge。iPad/iPhone 上请使用 “Bluefy” 应用（Web BLE 浏览器）——Safari 不支持。演示模式仍可使用。", "time": "时间", "stepsEst": "步数（估算）", "kcalEst": "千卡（估算）", "control": "控制", "start": "▶ 开始", "pause": "⏸ 暂停", "stop": "■ 停止", "curSession": "当前训练", "todayTotal": "今日合计", "endSession": "✓ 结束训练", "details": "📊 详情", "progRunning": "程序运行中：", "segment": "阶段", "remaining": "剩余", "next": "下一阶段：", "total": "合计：", "skipSeg": "跳过此阶段", "abortProg": "停止程序", "programs": "训练程序", "newProg": "+ 新建程序", "progNamePh": "程序名称", "thDurMin": "时长（分钟）", "thSpeed": "速度（km/h）", "addSeg": "+ 阶段", "cancel": "取消", "save": "保存", "techLog": "技术日志（排查问题用）", "backTraining": "← 返回训练", "personal": "个人信息", "sex": "性别", "choose": "– 请选择 –", "male": "男", "female": "女", "age": "年龄（岁）", "weight": "体重（kg）", "height": "身高（cm）", "privacyHint": "仅保存在本设备上，用于估算卡路里和步幅。", "strideTitle": "步幅", "strideAuto": "根据身高自动计算", "strideLbl": "步幅（cm）", "strideHelp": "跑步机不提供步数，步数按“距离 ÷ 步幅”计算。如需精确值：走 20 步，测量距离后相除。", "calories": "卡路里", "calcMode": "计算方式", "gross": "总消耗（毛值）", "net": "净消耗（仅步行额外消耗）", "kcalMethod": "方法：ACSM 步行公式（根据速度计算耗氧量），并按 Mifflin-St Jeor 基础代谢（性别、年龄、体重、身高）进行调整。仅为粗略估算，误差约 ±20–30%。", "backDetails": "← 返回详情", "view": "显示：", "steps": "步数", "week": "周", "month": "月", "year": "年", "cumulative": "累计", "previous": "上一周期", "chart": "📈 图表", "overview": "概览", "today": "今天", "thisWeek": "本周（周一至周日）", "thisMonth": "本月", "last14": "最近 14 天", "scale": "（刻度：10,000 步）", "sessions": "训练记录", "thDate": "日期", "thDuration": "时长", "thAvg": "平均 km/h", "footer1": "适用于支持 FTMS 的走步机的免费开源网页应用。", "footerCredit": "致谢：发现 Sportstech sWalk 使用开放蓝牙标准 FTMS 的是", "deviceKcal": "设备：{v}", "missingProfile": "请在 ⚙️ 中填写信息", "noBtShort": "此浏览器不支持蓝牙。", "treadmill": "跑步机", "demoTreadmill": "演示跑步机", "errBtOff": " 蓝牙已关闭，或浏览器没有蓝牙权限。", "errPerm": " 请检查浏览器的蓝牙权限（iPad：设置 → Bluefy → 蓝牙）。", "errNoFtms": " 此设备没有 FTMS 服务——可能选错了设备。", "connFailed": "连接失败：{em}（类型：{type}，蓝牙可用：{avail}）。", "rangeSpan": "{min} – {max} km/h（步进 {inc}）", "device": "设备", "rangeDevice": "{dev} 报告的速度范围：{span}", "rangeFallback": "设备未报告速度范围——默认：{span}", "rangeDemo": "演示跑步机：{span}", "rangeNone": "连接时将从设备读取速度范围。", "noProgs": "还没有程序。点击“+ 新建程序”创建第一个，例如 5 分钟 2.5 km/h → 30 分钟 3.5 km/h → 5 分钟 2.5 km/h。", "progSummary": "{n} 个阶段 · {min} 分钟 · 约 {km} km · 约 {steps} 步", "progKcal": " · 约 {kcal} 千卡", "startT": "开始", "edit": "编辑", "del": "删除", "confirmDelProg": "删除“{name}”？", "edSum": "合计：{min} 分钟 · 约 {km} km", "myProg": "我的程序", "connectFirst": "请先连接跑步机（或使用演示模式）。", "nextSeg": "{speed} km/h，{min} 分钟", "end": "结束", "sessOne": "{n} 次训练", "sessMany": "{n} 次训练", "running": "● 进行中", "paused": "⏸ 已暂停 · 已保存", "savedAt": "✓ 已于 {at} 保存：{steps} 步 · {time}", "noSession": "没有进行中的训练", "confirmDelSess": "删除此训练记录？", "noEntries": "还没有保存的训练记录。", "cw": "第{n}周", "vs": "对比", "strideCalc": "已计算：身高 × {f}", "strideNeedHeight": "请输入身高以自动计算", "strideManual": "手动输入", "kcalInfo": "你的基础代谢：约 {bmr} 千卡/天。示例：以 4 km/h 步行 1 小时 ≈ {ex} 千卡（{mode}）。", "netW": "净值", "grossW": "总值", "fillProfile": "请填写全部个人信息，以便计算卡路里。", "csvHead": "date;duration_s;distance_m;steps_estimated;kcal_estimated", "csvFile": "walkingpad_history.csv"}, "ja": {"stepsW": "歩", "lang_name": "日本語", "langTitle": "言語", "settingsTitle": "設定", "notConnected": "未接続", "awakeTitle": "画面をオンのまま保持", "connect": "接続", "demo": "デモモード", "disconnect": "切断", "noBt": "このブラウザは Web Bluetooth に対応していません。パソコンでは Chrome または Edge を使用してください。iPad/iPhone では「Bluefy」アプリ（Web BLE ブラウザ）を使用してください（Safari は非対応）。デモモードは利用できます。", "time": "時間", "stepsEst": "歩数（推定）", "kcalEst": "kcal（推定）", "control": "操作", "start": "▶ スタート", "pause": "⏸ 一時停止", "stop": "■ ストップ", "curSession": "現在のセッション", "todayTotal": "今日の合計", "endSession": "✓ セッション終了", "details": "📊 詳細", "progRunning": "プログラム実行中：", "segment": "区間", "remaining": "残り", "next": "次：", "total": "合計：", "skipSeg": "区間をスキップ", "abortProg": "プログラムを中止", "programs": "プログラム", "newProg": "+ 新規プログラム", "progNamePh": "プログラム名", "thDurMin": "時間（分）", "thSpeed": "速度（km/h）", "addSeg": "+ 区間", "cancel": "キャンセル", "save": "保存", "techLog": "技術ログ（トラブルシューティング用）", "backTraining": "← トレーニングに戻る", "personal": "個人情報", "sex": "性別", "choose": "– 選択してください –", "male": "男性", "female": "女性", "age": "年齢（歳）", "weight": "体重（kg）", "height": "身長（cm）", "privacyHint": "この端末にのみ保存されます。消費カロリーと歩幅の推定に使用します。", "strideTitle": "歩幅", "strideAuto": "身長から自動計算", "strideLbl": "歩幅（cm）", "strideHelp": "ウォーキングマシンは歩数を送信しないため、「距離 ÷ 歩幅」で計算します。正確な値が必要な場合は、20 歩歩いて距離を測り、割ってください。", "calories": "カロリー", "calcMode": "計算方法", "gross": "総消費（グロス）", "net": "正味（歩行による追加分のみ）", "kcalMethod": "方法：ACSM の歩行式（速度から酸素消費量を算出）を、Mifflin-St Jeor 式の基礎代謝（性別・年齢・体重・身長）で補正。おおよその推定で、誤差は約 ±20–30% です。", "backDetails": "← 詳細に戻る", "view": "表示：", "steps": "歩数", "week": "週", "month": "月", "year": "年", "cumulative": "累計", "previous": "前の期間", "chart": "📈 グラフ", "overview": "概要", "today": "今日", "thisWeek": "今週（月〜日）", "thisMonth": "今月", "last14": "過去 14 日間", "scale": "（目盛り：10,000 歩）", "sessions": "セッション", "thDate": "日付", "thDuration": "時間", "thAvg": "平均 km/h", "footer1": "FTMS 対応ウォーキングパッド向けの無料オープンソース Web アプリ。", "footerCredit": "クレジット：Sportstech sWalk がオープンな Bluetooth 規格 FTMS を使用していることを明らかにしたのは", "deviceKcal": "本体：{v}", "missingProfile": "⚙️ で情報を入力してください", "noBtShort": "このブラウザは Bluetooth に対応していません。", "treadmill": "ウォーキングマシン", "demoTreadmill": "デモ機", "errBtOff": " Bluetooth がオフか、ブラウザに Bluetooth の許可がありません。", "errPerm": " ブラウザの Bluetooth 許可を確認してください（iPad：設定 → Bluefy → Bluetooth）。", "errNoFtms": " このデバイスには FTMS サービスがありません。別のデバイスを選んだ可能性があります。", "connFailed": "接続に失敗しました：{em}（種類：{type}、Bluetooth 利用可：{avail}）。", "rangeSpan": "{min} – {max} km/h（{inc} 刻み）", "device": "デバイス", "rangeDevice": "{dev} の速度範囲：{span}", "rangeFallback": "デバイスが速度範囲を送信しません – 標準：{span}", "rangeDemo": "デモ機：{span}", "rangeNone": "速度範囲は接続時にデバイスから読み取られます。", "noProgs": "プログラムはまだありません。「+ 新規プログラム」で作成してください。例：5 分 2.5 km/h → 30 分 3.5 km/h → 5 分 2.5 km/h。", "progSummary": "{n} 区間 · {min} 分 · 約 {km} km · 約 {steps} 歩", "progKcal": " · 約 {kcal} kcal", "startT": "スタート", "edit": "編集", "del": "削除", "confirmDelProg": "「{name}」を削除しますか？", "edSum": "合計：{min} 分 · 約 {km} km", "myProg": "マイプログラム", "connectFirst": "先にウォーキングマシンに接続してください（またはデモモードを使用）。", "nextSeg": "{speed} km/h で {min} 分", "end": "終了", "sessOne": "{n} セッション", "sessMany": "{n} セッション", "running": "● 実行中", "paused": "⏸ 停止中 · 保存済み", "savedAt": "✓ {at} に保存：{steps} 歩 · {time}", "noSession": "アクティブなセッションはありません", "confirmDelSess": "このセッションを削除しますか？", "noEntries": "保存されたセッションはまだありません。", "cw": "第{n}週", "vs": "比較", "strideCalc": "計算値：身長 × {f}", "strideNeedHeight": "自動計算するには身長を入力してください", "strideManual": "手動入力", "kcalInfo": "あなたの基礎代謝：約 {bmr} kcal/日。例：4 km/h で 1 時間 ≈ {ex} kcal（{mode}）。", "netW": "正味", "grossW": "総消費", "fillProfile": "カロリーを計算するには、すべての個人情報を入力してください。", "csvHead": "date;duration_s;distance_m;steps_estimated;kcal_estimated", "csvFile": "walkingpad_history.csv"}};
+const LANGS = ['de', 'en', 'fr', 'es', 'zh', 'ja'];
+const LOCALES = { de: 'de-AT', en: 'en-GB', fr: 'fr-FR', es: 'es-ES', zh: 'zh-CN', ja: 'ja-JP' };
+function detectLang() { const n = (navigator.language || 'de').slice(0, 2).toLowerCase(); return LANGS.includes(n) ? n : 'en'; }
+let LANG = (() => { try { const v = JSON.parse(localStorage.getItem('lang')); return LANGS.includes(v) ? v : detectLang(); } catch { return detectLang(); } })();
+const LOC = () => LOCALES[LANG];
+function t(key, vars) {
+  let s = (I18N[LANG] && I18N[LANG][key]) ?? I18N.de[key] ?? key;
+  if (vars) for (const k in vars) s = s.split('{' + k + '}').join(vars[k]);
+  return s;
+}
+function applyStatic() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => el.placeholder = t(el.dataset.i18nPh));
+  document.querySelectorAll('[data-i18n-title]').forEach(el => el.title = t(el.dataset.i18nTitle));
+  const sel = document.getElementById('langSel');
+  if (!sel.options.length) LANGS.forEach(l => { const o = document.createElement('option'); o.value = l; o.textContent = I18N[l].lang_name; sel.appendChild(o); });
+  sel.value = LANG; document.getElementById('langCode').textContent = LANG.toUpperCase();
+}
 
 function log(...a) {
   const t = new Date().toLocaleTimeString();
@@ -443,7 +471,7 @@ function endSession() {
     LS.set('history', LS.get('history', []).filter(x => x.id !== session.id));
   } else {
     log(`Einheit gespeichert: ${fmtTime(session.time)}, ${session.dist} m`);
-    lastSaved = { dist: session.dist, time: session.time, at: new Date().toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit' }) };
+    lastSaved = { dist: session.dist, time: session.time, at: new Date().toLocaleTimeString(LOC(), { hour: '2-digit', minute: '2-digit' }) };
   }
   session = null; zeroSince = null; render(); renderHistory();
 }
@@ -464,9 +492,9 @@ function render() {
   $('sSpeed').textContent = (live.speed || 0).toFixed(1);
   $('sTime').textContent = fmtTime(time);
   $('sDist').textContent = (dist / 1000).toFixed(2);
-  $('sSteps').textContent = stepsFor(dist).toLocaleString('de-DE');
+  $('sSteps').textContent = stepsFor(dist).toLocaleString(LOC());
   $('sKcal').textContent = profileOk() ? Math.round(kcalFor(dist, time)) : '–';
-  $('sKcalDev').textContent = profileOk() ? (session && live.kcal != null ? `Gerät: ${live.kcal}` : '') : 'Angaben unter ⚙️ fehlen';
+  $('sKcalDev').textContent = profileOk() ? (session && live.kcal != null ? t('deviceKcal', { v: live.kcal }) : '') : t('missingProfile');
   $('tSpeed').textContent = target.toFixed(1);
   renderSession();
 }
@@ -482,14 +510,14 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && aw
 setInterval(() => { if (awake && !session && Date.now() - lastMove > 300000) releaseAwake(); }, 15000);
 function setConnected(name) {
   $('dot').classList.toggle('on', !!name);
-  $('devName').textContent = name || 'Nicht verbunden';
+  $('devName').textContent = name || t('notConnected');
   $('btnConnect').disabled = !!name; $('btnDemo').disabled = !!name; $('btnDisconnect').disabled = !name;
 }
 
 // ===== Connect (real device) =====
 async function connect(acceptAll = false) {
   showMsg('');
-  if (!navigator.bluetooth) { showMsg('Dieser Browser kann kein Bluetooth.'); return; }
+  if (!navigator.bluetooth) { showMsg(t('noBtShort')); return; }
   try {
     const opts = acceptAll
       ? { acceptAllDevices: true, optionalServices: [FTMS, DEVINFO] }
@@ -534,18 +562,18 @@ async function connect(acceptAll = false) {
       await st.startNotifications();
     } catch {}
 
-    updateRange(); setConnected(device.name || 'Laufband');
+    updateRange(); setConnected(device.name || t('treadmill'));
   } catch (e) {
     const em = (e && (e.message || e.name)) || String(e);
     let avail = '?';
     try { avail = await navigator.bluetooth.getAvailability(); } catch {}
     log('Verbindung fehlgeschlagen:', e && e.name, em, '| BT verfügbar:', avail);
     let hint = '';
-    if (avail === false) hint = ' Bluetooth ist aus oder der Browser hat keine Bluetooth-Berechtigung.';
+    if (avail === false) hint = t('errBtOff');
     else if (/cancel/i.test(em)) hint = '';
-    else if (/permission|not allowed|SecurityError/i.test(em + (e && e.name))) hint = ' Bluetooth-Berechtigung für den Browser prüfen (iPad: Einstellungen → Bluefy → Bluetooth).';
-    else if (/service|1826/i.test(em)) hint = ' Dieses Gerät hat keinen FTMS-Dienst – evtl. falsches Gerät gewählt.';
-    showMsg(`Verbindung fehlgeschlagen: ${em} (Typ: ${e && e.name}, Bluetooth verfügbar: ${avail}).${hint}`);
+    else if (/permission|not allowed|SecurityError/i.test(em + (e && e.name))) hint = t('errPerm');
+    else if (/service|1826/i.test(em)) hint = t('errNoFtms');
+    showMsg(t('connFailed', { em, type: e && e.name, avail }) + hint);
   }
 }
 function showMsg(t) { const m = $('msg'); m.textContent = t; m.style.display = t ? 'block' : 'none'; }
@@ -573,12 +601,12 @@ async function setSpeed(v) {
 async function stopBelt() { await cp([0x00]).catch(() => {}); await cp([0x08, 0x01]); }
 async function pauseBelt() { await cp([0x00]).catch(() => {}); await cp([0x08, 0x02]); }
 function updateRange() {
-  const span = `${range.min.toFixed(1)} – ${range.max.toFixed(1)} km/h (Schritte à ${range.inc.toFixed(1)})`;
+  const span = t('rangeSpan', { min: range.min.toFixed(1), max: range.max.toFixed(1), inc: range.inc.toFixed(1) });
   $('rangeTxt').textContent =
-    rangeSrc === 'device' ? `Geschwindigkeitsbereich laut ${device && device.name ? device.name : 'Gerät'}: ${span}` :
-    rangeSrc === 'fallback' ? `Gerät meldet keinen Geschwindigkeitsbereich – Standard: ${span}` :
-    rangeSrc === 'demo' ? `Demo-Laufband: ${span}` :
-    'Der Geschwindigkeitsbereich wird beim Verbinden vom Gerät ausgelesen.';
+    rangeSrc === 'device' ? t('rangeDevice', { dev: device && device.name ? device.name : t('device'), span }) :
+    rangeSrc === 'fallback' ? t('rangeFallback', { span }) :
+    rangeSrc === 'demo' ? t('rangeDemo', { span }) :
+    t('rangeNone');
   target = clamp(target); render();
   const p = $('presets'); p.innerHTML = '';
   [1, 2, 3, 4, 5, 6].filter(v => v >= range.min && v <= range.max).forEach(v => {
@@ -624,7 +652,7 @@ function startDemo() {
       return Promise.resolve();
     }
   };
-  range = { ...DEFAULT_RANGE }; rangeSrc = 'demo'; updateRange(); setConnected('Demo-Laufband'); log('Demo-Modus aktiv');
+  range = { ...DEFAULT_RANGE }; rangeSrc = 'demo'; updateRange(); setConnected(t('demoTreadmill')); log('Demo-Modus aktiv');
 }
 
 // ===== Programs =====
@@ -637,16 +665,16 @@ const progKm = p => p.segs.reduce((a, s) => a + s.min / 60 * s.speed, 0);
 
 function renderProgs() {
   const el = $('progList'); el.innerHTML = '';
-  if (!progs.length) el.innerHTML = '<p class="hint" style="margin-top:0">Noch keine Programme. Lege mit „+ Neues Programm" dein erstes an, z. B. 5 min 2,5 km/h → 30 min 3,5 km/h → 5 min 2,5 km/h.</p>';
+  if (!progs.length) { const h = document.createElement('p'); h.className = 'hint'; h.style.marginTop = '0'; h.textContent = t('noProgs'); el.appendChild(h); }
   progs.forEach(p => {
     const d = document.createElement('div'); d.className = 'prog';
-    d.innerHTML = `<div><b></b><br><small>${p.segs.length} Abschnitte · ${progMin(p)} min · ca. ${progKm(p).toFixed(1)} km · ca. ${stepsFor(progKm(p) * 1000).toLocaleString('de-DE')} Schritte${profileOk() ? ' · ca. ' + Math.round(kcalFor(progKm(p) * 1000, progMin(p) * 60)) + ' kcal' : ''}</small></div>`;
+    d.innerHTML = `<div><b></b><br><small>${t('progSummary', { n: p.segs.length, min: progMin(p), km: progKm(p).toFixed(1), steps: stepsFor(progKm(p) * 1000).toLocaleString(LOC()) })}${profileOk() ? t('progKcal', { kcal: Math.round(kcalFor(progKm(p) * 1000, progMin(p) * 60)) }) : ''}</small></div>`;
     d.querySelector('b').textContent = p.name;
     const r = document.createElement('div'); r.className = 'row';
-    const bs = document.createElement('button'); bs.className = 'go'; bs.textContent = '▶'; bs.title = 'Starten'; bs.onclick = () => safe(() => startRun(p));
-    const be = document.createElement('button'); be.textContent = '✎'; be.title = 'Bearbeiten'; be.onclick = () => openEditor(p);
-    const bd = document.createElement('button'); bd.textContent = '🗑'; bd.title = 'Löschen';
-    bd.onclick = () => { if (confirm(`„${p.name}" löschen?`)) { progs = progs.filter(x => x !== p); LS.set('programs', progs); renderProgs(); } };
+    const bs = document.createElement('button'); bs.className = 'go'; bs.textContent = '▶'; bs.title = t('startT'); bs.onclick = () => safe(() => startRun(p));
+    const be = document.createElement('button'); be.textContent = '✎'; be.title = t('edit'); be.onclick = () => openEditor(p);
+    const bd = document.createElement('button'); bd.textContent = '🗑'; bd.title = t('del');
+    bd.onclick = () => { if (confirm(t('confirmDelProg', { name: p.name }))) { progs = progs.filter(x => x !== p); LS.set('programs', progs); renderProgs(); } };
     r.append(bs, be, bd); d.appendChild(r); el.appendChild(d);
   });
 }
@@ -669,11 +697,11 @@ function renderRows() {
   });
   sum();
 }
-function sum() { $('edSum').textContent = `Gesamt: ${progMin(editing)} min · ca. ${progKm(editing).toFixed(2)} km`; }
+function sum() { $('edSum').textContent = t('edSum', { min: progMin(editing), km: progKm(editing).toFixed(2) }); }
 $('edAdd').onclick = () => { const l = editing.segs.at(-1); editing.segs.push({ min: l.min, speed: l.speed }); renderRows(); };
 $('edCancel').onclick = () => { editing = null; $('editor').style.display = 'none'; };
 $('edSave').onclick = () => {
-  editing.name = $('edName').value.trim() || 'Mein Programm';
+  editing.name = $('edName').value.trim() || t('myProg');
   editing.segs = editing.segs.map(s => ({ min: Number(s.min), speed: clamp(Number(s.speed)) }));
   const orig = editing._orig; delete editing._orig;
   const i = progs.findIndex(p => p.id === orig);
@@ -683,7 +711,7 @@ $('edSave').onclick = () => {
 $('btnNewProg').onclick = () => openEditor(null);
 
 async function startRun(p) {
-  if (!sim && !cpChar) { alert('Bitte zuerst mit dem Laufband verbinden (oder Demo-Modus nutzen).'); return; }
+  if (!sim && !cpChar) { alert(t('connectFirst')); return; }
   stopRun(false);
   run = { p, idx: 0, left: p.segs[0].min * 60, elapsed: 0, total: progMin(p) * 60 };
   $('runBox').style.display = 'block'; $('runName').textContent = p.name;
@@ -715,7 +743,7 @@ function renderRun() {
   $('runIdx').textContent = `${run.idx + 1}/${run.p.segs.length}`;
   $('runSpeed').textContent = s.speed.toFixed(1);
   $('runLeft').textContent = fmtTime(run.left);
-  $('runNext').textContent = n ? `${n.speed.toFixed(1)} km/h für ${n.min} min` : 'Ende';
+  $('runNext').textContent = n ? t('nextSeg', { speed: n.speed.toFixed(1), min: n.min }) : t('end');
   $('runTotal').textContent = `${fmtTime(run.elapsed)} / ${fmtTime(run.total)}`;
   $('runBar').style.width = (100 * run.elapsed / run.total) + '%';
 }
@@ -747,13 +775,13 @@ function totals(list, from) {
 }
 const GOAL_STEPS = 10000;
 const unit = () => { const u = LS.get('unit', 'steps'); return u === 'kcal' && !profileOk() ? 'steps' : u; };
-const fmtKcal = k => Math.round(k).toLocaleString('de-DE');
-const UNAME = { steps: 'Schritte', km: 'km', kcal: 'kcal' };
-const fmtSteps = m => stepsFor(m).toLocaleString('de-DE');
+const fmtKcal = k => Math.round(k).toLocaleString(LOC());
+const UNAME = { get steps() { return t('steps'); }, km: 'km', kcal: 'kcal' };
+const fmtSteps = m => stepsFor(m).toLocaleString(LOC());
 const fmtKm = m => (m / 1000).toFixed(2);
-const bigVal = t => unit() === 'steps' ? fmtSteps(t.dist) : unit() === 'km' ? fmtKm(t.dist) : fmtKcal(t.kcal);
-const subTxt = t => [unit() !== 'steps' && fmtSteps(t.dist) + ' Schritte', unit() !== 'km' && fmtKm(t.dist) + ' km', unit() !== 'kcal' && profileOk() && fmtKcal(t.kcal) + ' kcal'].filter(Boolean).join(' · ')
-  + `<br>${fmtTime(t.time)} h · ${t.n} ${t.n === 1 ? 'Einheit' : 'Einheiten'}`;
+const bigVal = x => unit() === 'steps' ? fmtSteps(x.dist) : unit() === 'km' ? fmtKm(x.dist) : fmtKcal(x.kcal);
+const subTxt = x => [unit() !== 'steps' && fmtSteps(x.dist) + ' ' + t('stepsW'), unit() !== 'km' && fmtKm(x.dist) + ' km', unit() !== 'kcal' && profileOk() && fmtKcal(x.kcal) + ' kcal'].filter(Boolean).join(' · ')
+  + `<br>${fmtTime(x.time)} h · ${t(x.n === 1 ? 'sessOne' : 'sessMany', { n: x.n })}`;
 function unitButtons(ids) {
   $(ids[0]).classList.toggle('unitOn', unit() === 'steps'); $(ids[1]).classList.toggle('unitOn', unit() === 'km');
   $(ids[2]).classList.toggle('unitOn', unit() === 'kcal'); $(ids[2]).style.display = profileOk() ? '' : 'none';
@@ -764,20 +792,20 @@ function renderSession() {
   const st = $('sessState');
   if (session) {
     const moving = live.speed > 0;
-    st.textContent = moving ? '● läuft' : '⏸ angehalten · gespeichert'; st.className = moving ? 'run' : 'hold';
-    $('sessLine').textContent = `${fmtSteps(session.dist)} Schritte · ${fmtKm(session.dist)} km${profileOk() ? ' · ' + fmtKcal(kcalFor(session.dist, session.time)) + ' kcal' : ''} · ${fmtTime(session.time)}`;
+    st.textContent = moving ? t('running') : t('paused'); st.className = moving ? 'run' : 'hold';
+    $('sessLine').textContent = `${fmtSteps(session.dist)} ${t('stepsW')} · ${fmtKm(session.dist)} km${profileOk() ? ' · ' + fmtKcal(kcalFor(session.dist, session.time)) + ' kcal' : ''} · ${fmtTime(session.time)}`;
     $('btnEndSess').style.display = moving ? 'none' : '';
   } else {
     st.textContent = ''; st.className = '';
     $('sessLine').textContent = lastSaved
-      ? `✓ Gespeichert um ${lastSaved.at}: ${fmtSteps(lastSaved.dist)} Schritte · ${fmtTime(lastSaved.time)}`
-      : 'Keine aktive Sitzung';
+      ? t('savedAt', { at: lastSaved.at, steps: fmtSteps(lastSaved.dist), time: fmtTime(lastSaved.time) })
+      : t('noSession');
     $('btnEndSess').style.display = 'none';
   }
 }
 function renderToday() {
-  const t = totals(allEntries(), dayStart(Date.now()));
-  $('todayLine').textContent = `${fmtSteps(t.dist)} Schritte · ${fmtKm(t.dist)} km${profileOk() ? ' · ' + fmtKcal(t.kcal) + ' kcal' : ''} · ${fmtTime(t.time)}`;
+  const x = totals(allEntries(), dayStart(Date.now()));
+  $('todayLine').textContent = `${fmtSteps(x.dist)} ${t('stepsW')} · ${fmtKm(x.dist)} km${profileOk() ? ' · ' + fmtKcal(x.kcal) + ' kcal' : ''} · ${fmtTime(x.time)}`;
 }
 function renderHistory() {
   renderToday();
@@ -798,9 +826,9 @@ function renderHistory() {
   const bars = $('dayBars'); bars.innerHTML = '';
   per.forEach((p, i) => {
     const r = document.createElement('div'); r.className = 'dayrow' + (i === 0 ? ' today' : '');
-    const lbl = i === 0 ? 'Heute' : new Date(p.ds).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' });
+    const lbl = i === 0 ? t('today') : new Date(p.ds).toLocaleDateString(LOC(), { weekday: 'short', day: '2-digit', month: '2-digit' });
     const st = stepsFor(p.dist), pct = Math.min(100, 100 * st / GOAL_STEPS);
-    const val = unit() === 'steps' ? fmtSteps(p.dist) + ' Schritte' : unit() === 'km' ? fmtKm(p.dist) + ' km' : fmtKcal(p.kcal) + ' kcal';
+    const val = unit() === 'steps' ? fmtSteps(p.dist) + ' ' + t('stepsW') : unit() === 'km' ? fmtKm(p.dist) + ' km' : fmtKcal(p.kcal) + ' kcal';
     r.innerHTML = `<div>${lbl}</div><div class="track"><div class="fill${st >= GOAL_STEPS ? ' goal' : ''}" style="width:${pct}%"></div></div><div>${val}${st >= GOAL_STEPS ? ' 🏆' : ''}</div>`;
     bars.appendChild(r);
   });
@@ -810,15 +838,15 @@ function renderHistory() {
   all.slice(0, 100).forEach(e => {
     const tr = document.createElement('tr');
     const avg = e.time ? (e.dist / 1000) / (e.time / 3600) : 0;
-    tr.innerHTML = `<td>${new Date(e.date).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}${e.live ? ' <b style="color:var(--acc)">● läuft</b>' : ''}</td><td>${fmtTime(e.time)}</td><td>${(e.dist / 1000).toFixed(2)}</td><td>${stepsFor(e.dist).toLocaleString('de-DE')}</td><td>${profileOk() ? fmtKcal(kcalFor(e.dist, e.time)) : '–'}</td><td>${avg.toFixed(1)}</td><td></td>`;
+    tr.innerHTML = `<td>${new Date(e.date).toLocaleString(LOC(), { dateStyle: 'short', timeStyle: 'short' })}${e.live ? ' <b style="color:var(--acc)">' + t('running') + '</b>' : ''}</td><td>${fmtTime(e.time)}</td><td>${(e.dist / 1000).toFixed(2)}</td><td>${stepsFor(e.dist).toLocaleString(LOC())}</td><td>${profileOk() ? fmtKcal(kcalFor(e.dist, e.time)) : '–'}</td><td>${avg.toFixed(1)}</td><td></td>`;
     if (!e.live) {
       const b = document.createElement('button'); b.textContent = '✕'; b.style.minHeight = '32px'; b.style.padding = '4px 10px';
-      b.onclick = () => { if (!confirm('Diese Einheit löschen?')) return; const h = LS.get('history', []); h.splice(e.idx, 1); LS.set('history', h); renderHistory(); };
+      b.onclick = () => { if (!confirm(t('confirmDelSess'))) return; const h = LS.get('history', []); h.splice(e.idx, 1); LS.set('history', h); renderHistory(); };
       tr.lastChild.appendChild(b);
     }
     tb.appendChild(tr);
   });
-  $('histEmpty').textContent = all.length ? '' : 'Noch keine Einheiten gespeichert.';
+  $('histEmpty').textContent = all.length ? '' : t('noEntries');
 }
 
 // ===== Seitenwechsel (Hauptseite / Details) =====
@@ -848,13 +876,13 @@ function pBuckets(mode, st) {
 }
 function isoWeek(dt) { const d = new Date(Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate())); const day = d.getUTCDay() || 7; d.setUTCDate(d.getUTCDate() + 4 - day); const y = new Date(Date.UTC(d.getUTCFullYear(), 0, 1)); return Math.ceil(((d - y) / 864e5 + 1) / 7); }
 function pLabel(mode, st, long) {
-  if (mode === 'week') { if (!long) return 'KW ' + isoWeek(st); const e = new Date(st); e.setDate(e.getDate() + 6);
-    return `KW ${isoWeek(st)} · ${st.toLocaleDateString('de-AT', { day: '2-digit', month: '2-digit' })}–${e.toLocaleDateString('de-AT', { day: '2-digit', month: '2-digit', year: 'numeric' })}`; }
-  if (mode === 'month') return st.toLocaleDateString('de-AT', { month: long ? 'long' : 'short', year: 'numeric' });
+  if (mode === 'week') { if (!long) return t('cw', { n: isoWeek(st) }); const e = new Date(st); e.setDate(e.getDate() + 6);
+    return `${t('cw', { n: isoWeek(st) })} · ${st.toLocaleDateString(LOC(), { day: '2-digit', month: '2-digit' })}–${e.toLocaleDateString(LOC(), { day: '2-digit', month: '2-digit', year: 'numeric' })}`; }
+  if (mode === 'month') return st.toLocaleDateString(LOC(), { month: long ? 'long' : 'short', year: 'numeric' });
   return String(st.getFullYear());
 }
 
-const cFmt = v => unit() !== 'km' ? Math.round(v).toLocaleString('de-DE') : (v === 0 ? '0' : v.toFixed(v >= 10 ? 0 : 1));
+const cFmt = v => unit() !== 'km' ? Math.round(v).toLocaleString(LOC()) : (v === 0 ? '0' : v.toFixed(v >= 10 ? 0 : 1));
 function sumVal(all, a, b) { const u = unit(); return all.filter(e => e.date >= a && e.date < b).reduce((x, e) => x + (u === 'steps' ? stepsFor(e.dist) : u === 'km' ? e.dist / 1000 : kcalFor(e.dist, e.time)), 0); }
 function niceMax(v) { if (v <= 0) return unit() === 'km' ? 1 : unit() === 'kcal' ? 100 : 1000; const p = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1, 1.25, 2, 2.5, 5, 10]) if (m * p >= v) return m * p; return 10 * p; }
 
@@ -890,8 +918,8 @@ function renderChart() {
   const curT = cc.length ? cc[cc.length - 1] : 0, prevT = pc.length ? pc[pc.length - 1] : 0;
   $('cTitle').textContent = pLabel(mode, cs, true);
   const diff = prevT > 0 ? Math.round(100 * (curT - prevT) / prevT) : null;
-  const u = UNAME[unit()];
-  $('cSub').innerHTML = `${cFmt(curT)} ${u} &nbsp;vs ${pLabel(mode, ps, true)}: ${cFmt(prevT)} ${u}` +
+  const u = unit() === 'steps' ? t('stepsW') : UNAME[unit()];
+  $('cSub').innerHTML = `${cFmt(curT)} ${u} &nbsp;${t('vs')} ${pLabel(mode, ps, true)}: ${cFmt(prevT)} ${u}` +
     (diff !== null ? ` &nbsp;<b class="${diff >= 0 ? 'up' : 'down'}">${diff >= 0 ? '+' : ''}${diff} %</b>` : '');
 
   // SVG zeichnen
@@ -913,9 +941,9 @@ function renderChart() {
   // x-Achse
   cb.forEach((k, i) => {
     let t = '';
-    if (mode === 'week') t = k.d.toLocaleDateString('de-AT', { weekday: 'short' }).replace('.', '');
+    if (mode === 'week') t = k.d.toLocaleDateString(LOC(), { weekday: 'short' }).replace('.', '');
     else if (mode === 'month') { const dd = k.d.getDate(); if (dd === 1 || dd % 5 === 0) t = dd; }
-    else t = k.d.toLocaleDateString('de-AT', { month: 'short' }).replace('.', '');
+    else t = k.d.toLocaleDateString(LOC(), { month: 'short' }).replace('.', '');
     if (t !== '') g += `<text x="${X(i)}" y="${BB + 20}" font-size="12" fill="#8b96a5" text-anchor="middle">${t}</text>`;
   });
   $('cSvg').innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">${g}</svg>`;
@@ -936,10 +964,10 @@ $('unitKcal').onclick = () => { LS.set('unit', 'kcal'); renderHistory(); };
 window.addEventListener('hashchange', showView);
 $('btnCsv').onclick = () => {
   const h = LS.get('history', []);
-  const rows = [['Datum', 'Dauer_s', 'Distanz_m', 'Schritte_geschaetzt', 'kcal_geschaetzt'], ...h.map(e => [new Date(e.date).toISOString(), e.time, e.dist, stepsFor(e.dist), profileOk() ? Math.round(kcalFor(e.dist, e.time)) : ''])];
+  const rows = [t('csvHead').split(';'), ...h.map(e => [new Date(e.date).toISOString(), e.time, e.dist, stepsFor(e.dist), profileOk() ? Math.round(kcalFor(e.dist, e.time)) : ''])];
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([rows.map(r => r.join(';')).join('\n')], { type: 'text/csv' }));
-  a.download = 'walkingpad_verlauf.csv'; a.click();
+  a.download = t('csvFile'); a.click();
 };
 
 // ===== Wiring =====
@@ -964,11 +992,11 @@ function updateSettingsUi() {
   const auto = $('strideAuto').checked, a = autoStride();
   $('stride').disabled = auto && !!a;
   $('stride').value = stride();
-  $('strideHint').textContent = auto ? (a ? `berechnet: Größe × ${prof().sex === 'w' ? '0,413' : '0,415'}` : 'Größe eingeben, um automatisch zu berechnen') : 'manuell eingetragen';
+  $('strideHint').textContent = auto ? (a ? t('strideCalc', { f: prof().sex === 'w' ? '0.413' : '0.415' }) : t('strideNeedHeight')) : t('strideManual');
   if (profileOk()) {
     const r = rmrPerMin() * 1440, ex = kcalFor(4000 / 60 * 60, 3600);
-    $('kcalInfo').textContent = `Dein Grundumsatz: ca. ${Math.round(r).toLocaleString('de-DE')} kcal/Tag. Beispiel: 1 Stunde bei 4 km/h ≈ ${Math.round(ex)} kcal (${LS.get('kcalMode', 'gross') === 'net' ? 'netto' : 'brutto'}).`;
-  } else $('kcalInfo').textContent = 'Bitte alle persönlichen Angaben ausfüllen, damit Kalorien berechnet werden.';
+    $('kcalInfo').textContent = t('kcalInfo', { bmr: Math.round(r).toLocaleString(LOC()), ex: Math.round(ex), mode: LS.get('kcalMode', 'gross') === 'net' ? t('netW') : t('grossW') });
+  } else $('kcalInfo').textContent = t('fillProfile');
 }
 function saveProfile() {
   LS.set('profile', { sex: $('pSex').value, age: Number($('pAge').value) || 0, weight: Number($('pWeight').value) || 0, height: Number($('pHeight').value) || 0 });
@@ -985,13 +1013,25 @@ window.addEventListener('beforeunload', persistSession);
 
 if (!navigator.bluetooth) { $('noBt').style.display = 'block'; $('btnConnect').disabled = true; }
 $('appVer').textContent = APP_VERSION;
+function setLang(l) {
+  LANG = l; LS.set('lang', l); applyStatic();
+  const nm = $('devName').textContent;
+  if (!sim && !(device && device.gatt && device.gatt.connected)) setConnected(null);
+  else if (sim) setConnected(t('demoTreadmill'));
+  updateRange(); renderProgs(); render(); renderHistory(); renderChart();
+  if ($('settingsView').style.display !== 'none') updateSettingsUi();
+  if (editing) sum();
+  if (run) renderRun();
+}
+$('langSel').onchange = () => setLang($('langSel').value);
+applyStatic(); setConnected(null);
 // Mini-Reste (z. B. Fehlstart + App geschlossen) beim Start aufräumen
 LS.set('history', LS.get('history', []).filter(e => e.time >= 30 || e.dist >= 20));
 updateRange(); renderProgs(); render(); showView();
 </script>
 <footer>
-  WalkPad Control · freie Open-Source-Web-App, ohne Verbindung zu Sportstech.<br>
-  Credit: Die Erkenntnis, dass das Sportstech sWalk den offenen Bluetooth-Standard FTMS spricht, stammt von
+  WalkPad Control · <span data-i18n="footer1">freie Open-Source-Web-App für FTMS-fähige Walking Pads.</span><br>
+  <span data-i18n="footerCredit">Credit: Die Erkenntnis, dass das Sportstech sWalk den offenen Bluetooth-Standard FTMS spricht, stammt von</span>
   <a href="https://nv1t.github.io/blog/treadmill-telemetry" target="_blank" rel="noopener">nv1t – „Treadmill Telemetry – Real-Time BLE Metrics"</a>.
 </footer>
 </body>
