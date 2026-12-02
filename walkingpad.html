@@ -103,7 +103,10 @@ header .conn{order:2}
   .presets{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
   .presets button{padding:10px 2px;font-size:13px}
 
-  #todayLine{font-size:15px !important}
+  .sumline{font-size:15px}
+  .sessgrid{grid-template-columns:1fr;gap:10px}
+  .sessbtns{grid-column:1/-1}
+  .sessbtns button{flex:1}
   .prog{padding:8px}
   .prog .row{flex-wrap:nowrap;gap:6px}
   .prog button{padding:8px 10px;min-height:40px}
@@ -143,6 +146,12 @@ header .conn{order:2}
 .ctrlcard{text-align:center}
 .ctrlcard .row{justify-content:center}
 .ctrlcard .hint{margin-bottom:0}
+.sessgrid{display:grid;grid-template-columns:1fr 1fr auto;gap:14px;align-items:center}
+.sumline{font-size:17px;line-height:1.5}
+.sessbtns{display:flex;gap:8px}
+#sessState{font-weight:600}
+#sessState.run{color:var(--acc)} #sessState.hold{color:var(--warn)}
+#awakeIcon{margin-left:6px;font-size:14px}
 </style>
 </head>
 <body>
@@ -152,7 +161,7 @@ header .conn{order:2}
     <button id="btnSettings" class="gear" title="Einstellungen">⚙️</button>
   </div>
   <div class="row conn">
-    <span class="status"><span id="dot" class="dot"></span><b id="devName">Nicht verbunden</b></span>
+    <span class="status"><span id="dot" class="dot"></span><b id="devName">Nicht verbunden</b><span id="awakeIcon" title="Bildschirm bleibt an"></span></span>
     <button id="btnConnect" class="go">Verbinden</button>
     <button id="btnDemo">Demo-Modus</button>
     <button id="btnDisconnect" disabled>Trennen</button>
@@ -192,9 +201,10 @@ header .conn{order:2}
   </section>
 
   <section class="card">
-    <div class="row" style="justify-content:space-between">
-      <div><span class="hint">Heute gesamt</span><br><b id="todayLine" style="font-size:18px">–</b></div>
-      <button id="btnDetails">📊 Details</button>
+    <div class="sessgrid">
+      <div><span class="hint">Aktuelle Sitzung <span id="sessState"></span></span><br><b id="sessLine" class="sumline">–</b></div>
+      <div><span class="hint">Heute gesamt</span><br><b id="todayLine" class="sumline">–</b></div>
+      <div class="sessbtns"><button id="btnEndSess" style="display:none">✓ Sitzung beenden</button><button id="btnDetails">📊 Details</button></div>
     </div>
   </section>
 
@@ -341,7 +351,7 @@ let range = { ...DEFAULT_RANGE }, rangeSrc = null; // null = nicht verbunden, 'd
 let target = 2.0;
 const live = { speed: 0, dist: 0, time: 0, kcal: null, hr: null };
 let session = null, zeroSince = null, wakeLock = null, lastPacket = 0;
-const APP_VERSION = 'v12';
+const APP_VERSION = 'v13';
 
 function log(...a) {
   const t = new Date().toLocaleTimeString();
@@ -389,6 +399,7 @@ let lastHist = 0, lastChart = 0;
 function onData(d) {
   lastPacket = Date.now();
   Object.assign(live, d);
+  if (live.speed > 0) { lastMove = Date.now(); if (!awake) keepAwake(); }
   trackSession();
   render();
   if (Date.now() - lastHist > 1000) { lastHist = Date.now(); renderHistory(); }
@@ -430,30 +441,45 @@ function endSession() {
   persistSession();
   if (session.time < 30 && session.dist < 20) { // Mini-Einheiten (Fehlstart) wieder entfernen
     LS.set('history', LS.get('history', []).filter(x => x.id !== session.id));
-  } else log(`Einheit gespeichert: ${fmtTime(session.time)}, ${session.dist} m`);
-  session = null; zeroSince = null; renderHistory();
+  } else {
+    log(`Einheit gespeichert: ${fmtTime(session.time)}, ${session.dist} m`);
+    lastSaved = { dist: session.dist, time: session.time, at: new Date().toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit' }) };
+  }
+  session = null; zeroSince = null; render(); renderHistory();
 }
 // Wächter: Einheit abschließen, wenn das Band 2 min steht oder 60 s keine Daten mehr kommen
 setInterval(() => {
   if (!session) return;
   const now = Date.now();
-  if ((zeroSince && now - zeroSince > 120000) || (lastPacket && now - lastPacket > 60000)) endSession();
+  if ((zeroSince && now - zeroSince > 60000) || (lastPacket && now - lastPacket > 60000)) endSession();
 }, 5000);
 document.addEventListener('visibilitychange', () => { if (document.hidden) persistSession(); });
 window.addEventListener('pagehide', persistSession);
 
 // ===== Rendering =====
 function render() {
-  const dist = session ? session.dist : live.dist || 0;
-  const time = session ? session.time : live.time || 0;
+  // Anzeige zeigt nur die laufende Sitzung; nach dem Speichern steht sie wieder auf 0
+  const dist = session ? session.dist : 0;
+  const time = session ? session.time : 0;
   $('sSpeed').textContent = (live.speed || 0).toFixed(1);
   $('sTime').textContent = fmtTime(time);
   $('sDist').textContent = (dist / 1000).toFixed(2);
   $('sSteps').textContent = stepsFor(dist).toLocaleString('de-DE');
   $('sKcal').textContent = profileOk() ? Math.round(kcalFor(dist, time)) : '–';
-  $('sKcalDev').textContent = profileOk() ? (live.kcal != null ? `Gerät: ${live.kcal}` : '') : 'Angaben unter ⚙️ fehlen';
+  $('sKcalDev').textContent = profileOk() ? (session && live.kcal != null ? `Gerät: ${live.kcal}` : '') : 'Angaben unter ⚙️ fehlen';
   $('tSpeed').textContent = target.toFixed(1);
+  renderSession();
 }
+function releaseAwake() {
+  if (!awake) return; awake = false; $('awakeIcon').textContent = '';
+  if (noSleepVid) noSleepVid.pause();
+  if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+  log('Bildschirm darf wieder ausgehen');
+}
+// erneut anfordern, wenn die App wieder in den Vordergrund kommt
+document.addEventListener('visibilitychange', () => { if (!document.hidden && awake) { awake = false; keepAwake(); } });
+// nach 5 min ohne Sitzung/Bewegung wieder freigeben
+setInterval(() => { if (awake && !session && Date.now() - lastMove > 300000) releaseAwake(); }, 15000);
 function setConnected(name) {
   $('dot').classList.toggle('on', !!name);
   $('devName').textContent = name || 'Nicht verbunden';
@@ -523,7 +549,7 @@ async function connect(acceptAll = false) {
   }
 }
 function showMsg(t) { const m = $('msg'); m.textContent = t; m.style.display = t ? 'block' : 'none'; }
-function onDisconnected() { log('Verbindung getrennt'); range = { ...DEFAULT_RANGE }; rangeSrc = null; updateRange(); endSession(); cpChar = null; setConnected(null); stopRun(false); }
+function onDisconnected() { log('Verbindung getrennt'); releaseAwake(); range = { ...DEFAULT_RANGE }; rangeSrc = null; updateRange(); endSession(); cpChar = null; setConnected(null); stopRun(false); }
 function disconnect() {
   if (sim) { sim.stop(); sim = null; onDisconnected(); return; }
   if (device?.gatt?.connected) device.gatt.disconnect();
@@ -561,8 +587,24 @@ function updateRange() {
 }
 const safe = fn => fn().catch(e => log('Fehler:', e.message));
 
+// ===== Bildschirm anlassen, solange das Band läuft bzw. eine Sitzung aktiv ist =====
+// 1) Screen Wake Lock API (wo verfügbar)  2) Fallback: unsichtbares, stummes Endlos-Video (wie NoSleep.js) für iOS/Bluefy
+const NOSLEEP_MP4 = 'data:video/mp4;base64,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';
+const NOSLEEP_WEBM = 'data:video/webm;base64,GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQRChYECGFOAZwEAAAAAAAeQEU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHYTbuMU6uEElTDZ1OsggGETbuMU6uEHFO7a1Osggd67AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsirXsYMPQkBNgI1MYXZmNjAuMTYuMTAwV0GNTGF2ZjYwLjE2LjEwMESJiECfYAAAAAAAFlSua0CmrgEAAAAAAAA414EBc8WIb59AeLvE7nycgQAitZyDdW5kiIEAhoVWX1ZQOIOBASPjg4Q7msoA4ImwgUC6gUCagQKuAQAAAAAAAFzXgQJzxYhlG8bYCnj8cJyBACK1nIN1bmSIgQCGhkFfT1BVU1aqg2MuoFa7hATEtACDgQLhkZ+BAbWIQL9AAAAAAABiZIEQY6KTT3B1c0hlYWQBATgBQB8AAAAAABJUw2dA1nNzoGPAgGfImkWjh0VOQ09ERVJEh41MYXZmNjAuMTYuMTAwc3PWY8CLY8WIb59AeLvE7nxnyKFFo4dFTkNPREVSRIeUTGF2YzYwLjMxLjEwMiBsaWJ2cHhnyKFFo4hEVVJBVElPTkSHkzAwOjAwOjAyLjAwMDAwMDAwMABzc9djwItjxYhlG8bYCnj8cGfIokWjh0VOQ09ERVJEh5VMYXZjNjAuMzEuMTAyIGxpYm9wdXNnyKFFo4hEVVJBVElPTkSHkzAwOjAwOjAyLjAwODAwMDAwMAAfQ7Z1RRTngQCji4IAAIAIC+Y7I6tgo6qBAACA8AIAnQEqQABAAABHCIWFiJmEiAKCAAZwPEJgCrIg9zAA/v+PvACjioIAFYAICKyzDsajioIAKYAICKyzDsajioIAPYAICKyzDsajioIAUYAICKyzDsajioIAZYAICKyzDsajioIAeYAICKyzDsajioIAjYAICKyzDsajioIAoYAICKyzDsajioIAtYAICKyzDsajioIAyYAICKyzDsajioIA3YAICKyzDsajioIA8YAICKyzDsajioIBBYAICKyzDsajioIBGYAICKyzDsajioIBLYAICKyzDsajioIBQYAICKyzDsajioIBVYAICKyzDsajioIBaYAICKyzDsajioIBfYAICKyzDsajioIBkYAICKyzDsajioIBpYAICKyzDsajioIBuYAICKyzDsajioIBzYAICKyzDsajioIB4YAICKyzDsajioIB9YAICKyzDsajioICCYAICKyzDsajioICHYAICKyzDsajioICMYAICKyzDsajioICRYAICKyzDsajioICWYAICKyzDsajioICbYAICKyzDsajioICgYAICKyzDsajioIClYAICKyzDsajioICqYAICKyzDsajioICvYAICKyzDsajioIC0YAICKyzDsajioIC5YAICKyzDsajioIC+YAICKyzDsajioIDDYAICKyzDsajioIDIYAICKyzDsajioIDNYAICKyzDsajioIDSYAICKyzDsajioIDXYAICKyzDsajioIDcYAICKyzDsajioIDhYAICKyzDsajioIDmYAICKyzDsajioIDrYAICKyzDsajioIDwYAICKyzDsajioID1YAICKyzDsajioID6YAICKyzDsajnYED6AAxAgABEBAAGAAZ1/QMAAEsBgCmAP7/q1CAo4qCA/2ACAissw7Go4qCBBGACAissw7Go4qCBCWACAissw7Go4qCBDmACAissw7Go4qCBE2ACAissw7Go4qCBGGACAissw7Go4qCBHWACAissw7Go4qCBImACAissw7Go4qCBJ2ACAissw7Go4qCBLGACAissw7Go4qCBMWACAissw7Go4qCBNmACAissw7Go4qCBO2ACAissw7Go4qCBQGACAissw7Go4qCBRWACAissw7Go4qCBSmACAissw7Go4qCBT2ACAissw7Go4qCBVGACAissw7Go4qCBWWACAissw7Go4qCBXmACAissw7Go4qCBY2ACAissw7Go4qCBaGACAissw7Go4qCBbWACAissw7Go4qCBcmACAissw7Go4qCBd2ACAissw7Go4qCBfGACAissw7Go4qCBgWACAissw7Go4qCBhmACAissw7Go4qCBi2ACAissw7Go4qCBkGACAissw7Go4qCBlWACAissw7Go4qCBmmACAissw7Go4qCBn2ACAissw7Go4qCBpGACAissw7Go4qCBqWACAissw7Go4qCBrmACAissw7Go4qCBs2ACAissw7Go4qCBuGACAissw7Go4qCBvWACAissw7Go4qCBwmACAissw7Go4qCBx2ACAissw7Go4qCBzGACAissw7Go4qCB0WACAissw7Go4qCB1mACAissw7Go4qCB22ACAissw7Go4qCB4GACAissw7Go4qCB5WACAissw7Go4qCB6mACAissw7Go4qCB72ACAissw7GoJOhioIH0QAICKyzDsZ1ooQAzf5gHFO7a5G7j7OBALeK94EB8YICYPCBEA==';
+let noSleepVid = null, awake = false, lastMove = 0;
+function ensureVideo() {
+  if (noSleepVid) return noSleepVid;
+  const v = document.createElement('video');
+  v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.setAttribute('title', 'Bildschirm an');
+  v.muted = true; v.loop = true;
+  v.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0.01;pointer-events:none';
+  for (const [src, type] of [[NOSLEEP_WEBM, 'video/webm'], [NOSLEEP_MP4, 'video/mp4']]) { const s = document.createElement('source'); s.src = src; s.type = type; v.appendChild(s); }
+  document.body.appendChild(v); noSleepVid = v; return v;
+}
 async function keepAwake() {
-  try { if ('wakeLock' in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => wakeLock = null); } } catch {}
+  awake = true; $('awakeIcon').textContent = '🔆';
+  ensureVideo().play().catch(e => log('Video-Wachhalter blockiert:', e.message));
+  try { if ('wakeLock' in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => wakeLock = null); } } catch (e) { log('Wake Lock nicht verfügbar:', e.message); }
 }
 
 // ===== Demo / simulator =====
@@ -717,6 +759,22 @@ function unitButtons(ids) {
   $(ids[2]).classList.toggle('unitOn', unit() === 'kcal'); $(ids[2]).style.display = profileOk() ? '' : 'none';
 }
 
+let lastSaved = null;
+function renderSession() {
+  const st = $('sessState');
+  if (session) {
+    const moving = live.speed > 0;
+    st.textContent = moving ? '● läuft' : '⏸ angehalten · gespeichert'; st.className = moving ? 'run' : 'hold';
+    $('sessLine').textContent = `${fmtSteps(session.dist)} Schritte · ${fmtKm(session.dist)} km${profileOk() ? ' · ' + fmtKcal(kcalFor(session.dist, session.time)) + ' kcal' : ''} · ${fmtTime(session.time)}`;
+    $('btnEndSess').style.display = moving ? 'none' : '';
+  } else {
+    st.textContent = ''; st.className = '';
+    $('sessLine').textContent = lastSaved
+      ? `✓ Gespeichert um ${lastSaved.at}: ${fmtSteps(lastSaved.dist)} Schritte · ${fmtTime(lastSaved.time)}`
+      : 'Keine aktive Sitzung';
+    $('btnEndSess').style.display = 'none';
+  }
+}
 function renderToday() {
   const t = totals(allEntries(), dayStart(Date.now()));
   $('todayLine').textContent = `${fmtSteps(t.dist)} Schritte · ${fmtKm(t.dist)} km${profileOk() ? ' · ' + fmtKcal(t.kcal) + ' kcal' : ''} · ${fmtTime(t.time)}`;
@@ -870,6 +928,7 @@ $('cKm').onclick = () => { LS.set('unit', 'km'); renderChart(); };
 $('cKcal').onclick = () => { LS.set('unit', 'kcal'); renderChart(); };
 let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(renderChart, 200); });
 $('btnDetails').onclick = () => { location.hash = 'details'; };
+$('btnEndSess').onclick = () => endSession();
 $('btnBack').onclick = () => { location.hash = ''; };
 $('unitSteps').onclick = () => { LS.set('unit', 'steps'); renderHistory(); };
 $('unitKm').onclick = () => { LS.set('unit', 'km'); renderHistory(); };
@@ -884,8 +943,8 @@ $('btnCsv').onclick = () => {
 };
 
 // ===== Wiring =====
-$('btnConnect').onclick = () => connect(false);
-$('btnDemo').onclick = startDemo;
+$('btnConnect').onclick = () => { ensureVideo().play().then(() => { if (!awake) noSleepVid.pause(); }).catch(() => {}); connect(false); };
+$('btnDemo').onclick = () => { ensureVideo().play().then(() => { if (!awake) noSleepVid.pause(); }).catch(() => {}); startDemo(); };
 $('btnDisconnect').onclick = disconnect;
 $('btnStart').onclick = () => safe(async () => { await startBelt(); setTimeout(() => safe(() => setSpeed(target)), 4000); });
 $('btnPause').onclick = () => safe(pauseBelt);
